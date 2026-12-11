@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Store Admin — Gemz.lk</title>
+  <link rel="icon" type="image/svg+xml" href="assets/gemz-favicon.svg?v=brand-1">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css?v=admin-1">
+  <link rel="stylesheet" href="css/admin-product-fields.css?v=admin-1">
+  <link rel="stylesheet" href="css/admin-settings.css?v=admin-2">
+</head>
+<body>
+  <section class="admin-loading" id="adminLoading" role="status" aria-live="polite"><span class="admin-loader" aria-hidden="true"></span><span>Checking admin session…</span></section>
+  <section class="gate" id="gate" aria-live="polite" hidden>
+    <a class="brand" href="index.html"><span class="brand-mark">G</span><span>GEMZ<small>STORE ADMIN</small></span></a>
+    <div class="gate-card" id="loginCard">
+      <span class="eyebrow">Private workspace</span><h1>Sign in to manage Gemz.lk</h1>
+      <p>Use an administrator account configured in Supabase Auth.</p>
+      <form id="loginForm" class="stack">
+        <label>Username / Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button primary" type="submit">Sign in</button>
+        <p class="notice" id="loginNotice" role="status"></p>
+      </form>
+    </div>
+    <div class="gate-card setup-card" id="setupCard" hidden>
+      <span class="eyebrow">Setup needed</span><h1>Connect this site to Supabase</h1>
+      <p>Add the project URL and anon/public key in <code>js/supabase-config.js</code>, then run <code>supabase/schema.sql</code> in your project’s SQL editor.</p>
+      <p>The browser app only uses the public anon key. Admin permissions are enforced by Supabase Auth and row-level security.</p>
+      <a class="button primary" href="README.md">Read setup guide</a>
+    </div>
+    <p class="gate-foot"><a href="index.html">Return to Gemz.lk</a></p>
+  </section>
+
+  <div class="admin-shell" id="adminShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="admin.html"><span class="brand-mark">G</span><span>GEMZ<small>STORE ADMIN</small></span></a>
+      <p class="side-label">Workspace</p>
+      <nav class="side-nav" aria-label="Admin sections">
+        <button data-view="overview" class="active"><span>⌂</span>Overview</button>
+        <button data-view="catalog"><span>◇</span>Catalog</button>
+        <button data-view="categories"><span>⌑</span>Categories</button>
+        <button data-view="articles"><span>▤</span>Insights</button>
+        <button data-view="inquiries"><span>✉</span>Inquiries</button>
+        <button data-view="whatsapp"><span>☏</span>WhatsApp</button>
+        <button data-view="media"><span>▧</span>Media library</button>
+        <button data-view="seo"><span>⌕</span>SEO Dashboard</button>
+        <button data-view="settings"><span>⚙</span>Site settings</button>
+      </nav>
+      <div class="sidebar-bottom"><a href="index.html" target="_blank" rel="noreferrer">View storefront ↗</a><button class="signout" id="signout">Sign out</button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button><div><span class="eyebrow" id="sectionEyebrow">Store workspace</span><h1 id="sectionTitle">Overview</h1></div><div class="top-actions"><span class="user-pill" id="userEmail"></span><button class="button quiet" id="refreshButton">Refresh</button></div></header>
+      <div class="content-area">
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <section class="view active" id="view-overview">
+          <div class="welcome-panel"><div><span class="eyebrow">Your shop at a glance</span><h2>Welcome to Gemz.lk</h2><p>Keep products current, publish stories, and follow up on new enquiries.</p></div><a class="button light" href="collection.html" target="_blank" rel="noreferrer">Open storefront</a></div>
+          <div class="stat-grid">
+            <article class="stat-card"><span>Published products</span><strong id="statProducts">—</strong><small>Gems, jewellery and watches</small></article>
+            <article class="stat-card"><span>Published insights</span><strong id="statArticles">—</strong><small>Stories visible on the site</small></article>
+            <article class="stat-card"><span>New enquiries</span><strong id="statInquiries">—</strong><small>Waiting for a response</small></article>
+          </div>
+          <div class="panel"><div class="panel-heading"><div><span class="eyebrow">Recently received</span><h2>Latest enquiries</h2></div><button class="text-button" data-jump="inquiries">View all</button></div><div id="recentInquiries" class="table-wrap"></div></div>
+          <div class="quick-grid"><button data-jump="catalog"><b>Manage your catalog</b><span>Add gemstones, jewellery and watches</span></button><button data-jump="articles"><b>Write an insight</b><span>Publish guides and stories</span></button><button data-jump="settings"><b>Edit store details</b><span>Update your homepage and contact info</span></button></div>
+        </section>
+
+        <section class="view" id="view-catalog">
+          <div class="toolbar"><div><span class="eyebrow">Products</span><h2>Catalog</h2></div><div class="toolbar-actions"><input id="productSearch" type="search" placeholder="Search products" aria-label="Search products"><select id="productTypeFilter" aria-label="Filter product type"><option value="">All types</option><option value="gem">Gemstones</option><option value="jewellery">Jewellery</option><option value="watch">Watches</option></select><button class="button primary" id="addProduct">Add product</button></div></div>
+          <div class="panel"><div id="productsTable" class="table-wrap"></div></div>
+        </section>
+
+        <section class="view" id="view-categories">
+          <div class="toolbar"><div><span class="eyebrow">Product organization</span><h2>Categories</h2></div><button class="button primary" id="addCategory">Add category</button></div>
+          <div class="panel"><div id="categoriesTable" class="table-wrap"></div></div>
+        </section>
+
+        <section class="view" id="view-articles">
+          <div class="toolbar"><div><span class="eyebrow">Journal</span><h2>Insights</h2></div><button class="button primary" id="addArticle">New article</button></div>
+          <div class="panel"><div id="articlesTable" class="table-wrap"></div></div>
+        </section>
+
+        <section class="view" id="view-inquiries">
+          <div class="toolbar"><div><span class="eyebrow">Customer messages</span><h2>Inquiries</h2></div><select id="inquiryFilter" aria-label="Filter inquiries"><option value="">All inquiries</option><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></div>
+          <div class="panel"><div id="inquiriesTable" class="table-wrap"></div></div>
+        </section>
+
+        <section class="view" id="view-whatsapp">
+          <div class="toolbar"><div><span class="eyebrow">Customer conversations</span><h2>WhatsApp</h2><p class="settings-intro">Configure the floating chat button and where customer enquiries open. WhatsApp asks the customer to tap Send to deliver each prepared message.</p></div></div>
+          <form id="whatsappForm" class="settings-layout">
+            <div class="panel settings-group wide"><span class="eyebrow">WhatsApp Business</span><h3>Button and enquiry settings</h3>
+              <label class="whatsapp-setting-toggle"><input type="checkbox" name="whatsapp_enabled" value="true">Show the floating WhatsApp button on the storefront</label>
+              <label>Business phone number<input name="whatsapp_number" type="tel" autocomplete="tel" placeholder="94771234567"><span class="field-help">Enter the full international number with country code. The floating button and enquiry routing need a valid number.</span></label>
+              <label>Floating button label<input name="whatsapp_button_label" placeholder="Chat with us"></label>
+              <label>Greeting message<textarea name="whatsapp_greeting" rows="3" placeholder="Hello! How can we help you today?"></textarea><span class="field-help">This prefilled greeting is used by the floating chat button.</span></label>
+              <label>Inquiry message template<textarea name="whatsapp_inquiry_template" rows="8" placeholder="Hello, I would like to make an enquiry about: {products}"></textarea><span class="field-help">Available placeholders: {products}, {name}, {email}, {phone}, {message}, {site}. Product and customer details are filled in automatically.</span></label>
+            </div>
+            <div class="settings-submit"><button class="button primary" type="submit">Save WhatsApp settings</button><p class="notice" id="whatsappNotice" role="status"></p></div>
+          </form>
+        </section>
+
+        <section class="view" id="view-media">
+          <div class="toolbar"><div><span class="eyebrow">Supabase Storage</span><h2>Media library</h2></div></div>
+          <div class="panel upload-panel"><div><h3>Upload an image or video</h3><p>Select a file to upload it directly to the library. Use H.264 MP4 for video compatibility across mobile and desktop.</p></div><div id="mediaUploadForm" class="upload-row"><input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4" data-media-upload><div class="upload-feedback media-upload-feedback" id="mediaUploadPreview" role="status" aria-live="polite" hidden></div></div></div>
+          <div class="media-grid" id="mediaGrid"></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="toolbar"><div><span class="eyebrow">Storefront content</span><h2>Site settings</h2></div></div>
+          <form id="settingsForm" class="settings-layout">
+            <nav class="site-page-tabs" id="sitePageTabs" aria-label="Customer storefront pages" role="tablist">
+              <button type="button" class="active" role="tab" aria-selected="true" aria-controls="sitePageHome" data-site-page-tab="home">Home</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageGems" data-site-page-tab="gems">Gemstones</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageJewellery" data-site-page-tab="jewellery">Jewellery</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageWatches" data-site-page-tab="watches">Watches</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageAbout" data-site-page-tab="about">About</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageInsights" data-site-page-tab="insights">Insights</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageContact" data-site-page-tab="contact">Contact</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageCart" data-site-page-tab="cart">Inquiry cart</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageAccount" data-site-page-tab="account">Account</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageProducts" data-site-page-tab="products">Product details</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="sitePageShared" data-site-page-tab="shared">Shared content</button>
+            </nav>
+
+            <div class="site-page-panel active" id="sitePageHome" role="tabpanel" data-site-page-panel="home">
+              <div class="panel settings-group wide"><span class="eyebrow">Homepage</span><h3>Hero content and video</h3>
+                <input type="hidden" name="announcement_format" value="lines-v1">
+                <label>Running banner messages<textarea name="announcement" rows="4" placeholder="Natural Gems & Fine Jewellery from Sri Lanka.&#10;Over 40 Years of Ceylon Gem Expertise."></textarea><span class="field-help">Enter one message per line. Every line appears in the running banner at the top of the storefront, in order. Save page changes to apply.</span></label>
+                <fieldset class="carousel-speed-control"><legend>Announcement banner speed</legend><label for="announcementSpeed">Scroll speed<input id="announcementSpeed" name="announcement_speed" type="range" min="10" max="150" step="5" value="50"><output id="announcementSpeedOutput" for="announcementSpeed">50 px per second</output></label><span class="field-help">Controls how quickly the running banner moves. Save page changes to apply.</span></fieldset>
+                <label>Hero eyebrow<input name="hero_eyebrow"></label><label>Hero headline<input name="hero_title"></label><label>Hero description<textarea name="hero_description" rows="3"></textarea></label>
+                <fieldset class="carousel-speed-control"><legend>Hero video overlay darkness</legend><label for="heroOverlayDarkness">Darkness<input id="heroOverlayDarkness" name="hero_overlay_darkness" type="range" min="0" max="100" step="5" value="100"><output id="heroOverlayDarknessOutput" for="heroOverlayDarkness">100%</output></label><span class="field-help">Adjusts the dark overlay above the homepage hero video and background. Save page changes to apply.</span></fieldset>
+                <label>Hero video URL<input name="hero_video_url" type="url" placeholder="https://…"><span class="field-help">Use a direct H.264 MP4 file URL for iPhone, Android, and desktop compatibility.</span><input id="heroVideoFile" type="file" accept="video/mp4" data-settings-video-upload="hero_video_url" data-feedback-id="heroVideoUpload"><div class="upload-feedback" id="heroVideoUpload" role="status" aria-live="polite" hidden></div></label>
+              </div>
+              <div class="panel settings-group wide"><span class="eyebrow">Homepage sections</span><h3>Section labels and copy</h3><div class="settings-copy-grid">
+                <fieldset class="carousel-speed-control"><legend>Running carousel speed</legend><label for="homeCarouselSpeed">Scroll speed<input id="homeCarouselSpeed" name="home_carousel_speed" type="range" min="10" max="120" step="5" value="50"><output id="homeCarouselSpeedOutput" for="homeCarouselSpeed">50 px per second</output></label><span class="field-help">Adjusts New Arrivals, Gemstone Collection, and Jewellery together. Save page changes to publish the speed.</span></fieldset>
+                <fieldset><legend>Customer-facing sections</legend><label class="check-row"><input type="checkbox" name="home_hero_enabled" value="true">Homepage hero</label><label class="check-row"><input type="checkbox" name="home_arrivals_enabled" value="true">New Arrivals</label><label class="check-row"><input type="checkbox" name="home_gems_enabled" value="true">Gemstone Collection</label><label class="check-row"><input type="checkbox" name="home_jewellery_enabled" value="true">Jewellery</label><label class="check-row"><input type="checkbox" name="home_watch_enabled" value="true">Watch feature</label><label class="check-row"><input type="checkbox" name="home_videos_enabled" value="true">Promotional Videos</label><label class="check-row"><input type="checkbox" name="home_heritage_enabled" value="true">Our Heritage</label><span class="field-help">Uncheck a section to hide it from the customer-facing homepage.</span></fieldset>
+                <fieldset><legend>New arrivals</legend><label>Eyebrow<input name="home_arrivals_eyebrow"></label><label>Heading<input name="home_arrivals_title"></label><label>Description<textarea name="home_arrivals_description" rows="2"></textarea></label></fieldset>
+                <fieldset><legend>Gemstone collection</legend><label>Eyebrow<input name="home_gem_eyebrow"></label><label>Heading<input name="home_gem_title"></label><label>Description<textarea name="home_gem_description" rows="2"></textarea></label></fieldset>
+                <fieldset><legend>Jewellery showcase</legend><label>Eyebrow<input name="home_jewellery_eyebrow"></label><label>Heading<input name="home_jewellery_title"></label><label>Description<textarea name="home_jewellery_description" rows="2"></textarea></label></fieldset>
+                <fieldset><legend>Watch feature</legend><label>Eyebrow<input name="home_watch_eyebrow"></label><label>Heading<input name="home_watch_title"></label><label>Description<textarea name="home_watch_description" rows="2"></textarea></label><label>Watch video URL<input name="home_watch_video_url" type="url" placeholder="https://…"><span class="field-help">Use a direct H.264 MP4 file URL for mobile playback.</span><input id="watchVideoFile" type="file" accept="video/mp4" data-settings-video-upload="home_watch_video_url" data-feedback-id="watchVideoUpload"><div class="upload-feedback" id="watchVideoUpload" role="status" aria-live="polite" hidden></div></label></fieldset>
+                <fieldset><legend>Promotional Videos section</legend><label>Eyebrow<input name="home_videos_eyebrow"></label><label>Heading<input name="home_videos_title"></label><label>Description<textarea name="home_videos_description" rows="2"></textarea></label><span class="field-help">Add up to three videos. Enable each slot to show it on the homepage, or disable it to remove it.</span></fieldset>
+                <fieldset><legend>Promotional video 1</legend><label class="check-row"><input type="checkbox" name="home_video_1_enabled" value="true">Show video 1</label><label>Position<input name="home_video_1_order" type="number" min="1" max="3" step="1"><span class="field-help">Order among the enabled videos. 1 appears first.</span></label><label>Card size<select name="home_video_1_size"><option value="standard">Standard · half width</option><option value="compact">Compact · one third</option><option value="wide">Wide · full width</option></select></label><label>Eyebrow<input name="home_video_1_eyebrow"></label><label>Video title<input name="home_video_title"></label><label>Video URL<input name="home_promo_video_url" type="url" placeholder="https://…"><span class="field-help">Use a direct H.264 MP4 file URL for mobile playback.</span><input id="promoVideoFile" type="file" accept="video/mp4" data-settings-video-upload="home_promo_video_url" data-feedback-id="promoVideoUpload"><div class="upload-feedback" id="promoVideoUpload" role="status" aria-live="polite" hidden></div></label></fieldset>
+                <fieldset><legend>Promotional video 2</legend><label class="check-row"><input type="checkbox" name="home_video_2_enabled" value="true">Show video 2</label><label>Position<input name="home_video_2_order" type="number" min="1" max="3" step="1"><span class="field-help">Order among the enabled videos. 1 appears first.</span></label><label>Card size<select name="home_video_2_size"><option value="standard">Standard · half width</option><option value="compact">Compact · one third</option><option value="wide">Wide · full width</option></select></label><label>Eyebrow<input name="home_video_2_eyebrow"></label><label>Video title<input name="home_video_2_title"></label><label>Video URL<input name="home_promo_video_2_url" type="url" placeholder="https://…"><span class="field-help">Use a direct H.264 MP4 file URL for mobile playback.</span><input id="promoVideoFile2" type="file" accept="video/mp4" data-settings-video-upload="home_promo_video_2_url" data-feedback-id="promoVideoUpload2"><div class="upload-feedback" id="promoVideoUpload2" role="status" aria-live="polite" hidden></div></label></fieldset>
+                <fieldset><legend>Promotional video 3</legend><label class="check-row"><input type="checkbox" name="home_video_3_enabled" value="true">Show video 3</label><label>Position<input name="home_video_3_order" type="number" min="1" max="3" step="1"><span class="field-help">Order among the enabled videos. 1 appears first.</span></label><label>Card size<select name="home_video_3_size"><option value="standard">Standard · half width</option><option value="compact">Compact · one third</option><option value="wide">Wide · full width</option></select></label><label>Eyebrow<input name="home_video_3_eyebrow"></label><label>Video title<input name="home_video_3_title"></label><label>Video URL<input name="home_promo_video_3_url" type="url" placeholder="https://…"><span class="field-help">Use a direct H.264 MP4 file URL for mobile playback.</span><input id="promoVideoFile3" type="file" accept="video/mp4" data-settings-video-upload="home_promo_video_3_url" data-feedback-id="promoVideoUpload3"><div class="upload-feedback" id="promoVideoUpload3" role="status" aria-live="polite" hidden></div></label></fieldset>
+                <fieldset><legend>Our Heritage section</legend><label>Eyebrow<input name="home_heritage_eyebrow"></label><label>Heading<input name="home_promo_title"></label><label class="full">Description<textarea name="home_heritage_description" rows="3"></textarea></label><label>Image URL<input name="home_heritage_image_url" type="url" placeholder="https://…"><span class="field-help">Upload an image here or paste its public URL.</span><input id="homeHeritageImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-settings-upload="home_heritage_image_url" data-preview-id="homeHeritageImagePreview" data-feedback-id="homeHeritageImageUpload"><div class="upload-feedback" id="homeHeritageImageUpload" role="status" aria-live="polite" hidden></div><img class="setting-image-preview" id="homeHeritageImagePreview" alt="Home heritage image preview" hidden></label><label>Image alt text<input name="home_heritage_image_alt"></label><label>Link text<input name="home_heritage_link_label"></label><label>Link URL<input name="home_heritage_link_url" type="text" placeholder="about.html"></label></fieldset>
+              </div></div>
+            </div>
+
+            <div class="site-page-panel" id="sitePageGems" role="tabpanel" data-site-page-panel="gems" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Gemstone collection</span><h3>Collection page heading</h3><p class="settings-intro">This shared heading appears on the gemstones, jewellery, and watches collection views.</p><label>Eyebrow<input name="collection_eyebrow"></label><label>Heading<input name="collection_title"></label><label>Description<textarea name="collection_description" rows="2"></textarea></label></div>
+              <div class="panel settings-group wide"><span class="eyebrow">Products and subcategories</span><h3>Manage gemstones</h3><p class="settings-intro">Gemstone cards and subcategories are managed separately so each item stays organized.</p><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="catalog" data-product-type="gem">Manage gemstone products</button><button class="button quiet" type="button" data-jump="categories">Manage gemstone categories</button></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageJewellery" role="tabpanel" data-site-page-panel="jewellery" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Jewellery collection</span><h3>Manage jewellery and subcategories</h3><p class="settings-intro">The shared collection heading is edited under Gemstones. Manage jewellery listings and their category tabs here.</p><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="catalog" data-product-type="jewellery">Manage jewellery products</button><button class="button quiet" type="button" data-jump="categories">Manage jewellery categories</button></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageWatches" role="tabpanel" data-site-page-panel="watches" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Watch collection</span><h3>Manage watches</h3><p class="settings-intro">Watch product details, specifications, and their collection categories are managed in Catalog and Categories.</p><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="catalog" data-product-type="watch">Manage watch products</button><button class="button quiet" type="button" data-jump="categories">Manage watch categories</button></div></div>
+            </div>
+
+            <div class="site-page-panel" id="sitePageAbout" role="tabpanel" data-site-page-panel="about" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">About page</span><h3>Page heading and story</h3><div class="settings-copy-grid">
+                <fieldset><legend>Page introduction</legend><label>Eyebrow<input name="about_eyebrow"></label><label>Heading<input name="about_title"></label><label>Description<textarea name="about_description" rows="2"></textarea></label></fieldset>
+                <fieldset><legend>Our story</legend><label>Eyebrow<input name="about_story_eyebrow"></label><label>Heading<input name="about_story_title"></label><label>Paragraph one<textarea name="about_story_paragraph_1" rows="3"></textarea></label><label>Paragraph two<textarea name="about_story_paragraph_2" rows="3"></textarea></label></fieldset>
+                <fieldset><legend>Story image and badge</legend><label>Image URL<input name="about_image_url" type="url" placeholder="https://…"><span class="field-help">Choose an image below or paste its public URL.</span><input id="aboutImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-settings-upload="about_image_url" data-preview-id="aboutImagePreview" data-feedback-id="aboutImageUpload"><div class="upload-feedback" id="aboutImageUpload" role="status" aria-live="polite" hidden></div><img class="setting-image-preview" id="aboutImagePreview" alt="About page image preview" hidden></label><label>Image alt text<input name="about_image_alt"></label><label>Image badge<input name="about_badge"></label></fieldset>
+                <fieldset class="content-repeater-setting"><legend>Values section</legend><label>Eyebrow<input name="about_values_eyebrow"></label><label>Heading<input name="about_values_title"></label><div class="content-repeat-list" id="aboutValuesRepeater" data-content-repeater="value"></div><input type="hidden" name="about_values_count" value="3"><button class="small-button" type="button" data-add-content-item="value">Add value</button></fieldset>
+                <fieldset class="content-repeater-setting"><legend>Milestones section</legend><label>Eyebrow<input name="about_milestones_eyebrow"></label><label>Heading<input name="about_milestones_title"></label><label>Layout<select name="about_milestones_layout"><option value="vertical">Vertical timeline</option><option value="side-by-side">Side-by-side cards</option></select><span class="field-help">Choose a vertical timeline or a responsive card grid.</span></label><div class="content-repeat-list" id="aboutMilestonesRepeater" data-content-repeater="milestone"></div><input type="hidden" name="about_milestones_count" value="4"><button class="small-button" type="button" data-add-content-item="milestone">Add milestone</button></fieldset>
+                <fieldset><legend>Call to action</legend><label>Heading<input name="about_cta_title"></label><label>Description<textarea name="about_cta_description" rows="2"></textarea></label><label>Button text<input name="about_cta_button"></label><label>Button URL<input name="about_cta_url" type="text" placeholder="contact.html"></label></fieldset>
+              </div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageInsights" role="tabpanel" data-site-page-panel="insights" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Insights</span><h3>Journal page content</h3><label>Eyebrow<input name="insights_eyebrow"></label><label>Heading<input name="insights_title"></label><label>Description<textarea name="insights_description" rows="2"></textarea></label><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="articles">Manage insights and articles</button></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageContact" role="tabpanel" data-site-page-panel="contact" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Contact page</span><h3>Page content and store details</h3><label>Eyebrow<input name="contact_eyebrow"></label><label>Heading<input name="contact_title"></label><label>Description<textarea name="contact_description" rows="2"></textarea></label><label>Contact page note<textarea name="contact_note" rows="3"></textarea></label><label>Public email<input name="contact_email" type="email"></label><label>Phone<input name="contact_phone" type="tel"></label><label>Address<input name="contact_address"></label><div class="settings-copy-grid"><fieldset><legend>Contact labels</legend><label>Visit heading<input name="contact_visit_title"></label><label>Phone label<input name="contact_phone_label"></label><label>Email label<input name="contact_email_label"></label><label>Location label<input name="contact_location_label"></label></fieldset></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageCart" role="tabpanel" data-site-page-panel="cart" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Inquiry cart</span><h3>Cart page content</h3><p class="settings-intro">The selected items update from the customer’s cart. You can edit the page copy and enquiry form labels here.</p><div class="settings-copy-grid"><fieldset><legend>Cart heading</legend><label>Eyebrow<input name="cart_eyebrow"></label><label>Title<input name="cart_title"></label><label>Description<textarea name="cart_description" rows="2"></textarea></label></fieldset><fieldset><legend>Empty cart state</legend><label>Heading<input name="cart_empty_title"></label><label>Description<textarea name="cart_empty_description" rows="2"></textarea></label><label>Browse button<input name="cart_explore_button"></label></fieldset><fieldset><legend>Enquiry form</legend><label>Name label<input name="cart_name_label"></label><label>Email label<input name="cart_email_label"></label><label>Phone label<input name="cart_phone_label"></label><label>Message label<input name="cart_message_label"></label><label>Price label<input name="cart_price_label"></label><label>Remove item label<input name="cart_remove_label"></label><label>Submit button<input name="cart_submit_label"></label><label>Message template<textarea name="cart_default_message" rows="2" placeholder="I am interested in: {products}"></textarea><span class="field-help">Use {products} where the selected product names should appear.</span></label><label>Success message<textarea name="cart_success_message" rows="2"></textarea></label></fieldset></div><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="seo">Edit cart page SEO</button></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageAccount" role="tabpanel" data-site-page-panel="account" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Customer account</span><h3>Account page content</h3><p class="settings-intro">Edit the sign-in copy below. Customer credentials and account data remain managed by Supabase Auth.</p><div class="settings-copy-grid"><fieldset><legend>Sign-in content</legend><label>Eyebrow<input name="account_eyebrow"></label><label>Page heading<input name="account_title"></label><label>Email label<input name="account_email_label"></label><label>Password label<input name="account_password_label"></label><label>Sign-in button<input name="account_submit_label"></label><label>Account note<textarea name="account_note" rows="2"></textarea></label><label>Cart link text<input name="account_cart_link"></label></fieldset></div><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="seo">Edit account page SEO</button></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageProducts" role="tabpanel" data-site-page-panel="products" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Product detail pages</span><h3>Manage published product content</h3><p class="settings-intro">Product pages are generated from catalog items. Edit each product’s title, description, image, specifications, and page SEO in Catalog. Search and social metadata defaults are in the SEO Dashboard.</p><div class="page-manager-actions"><button class="button quiet" type="button" data-jump="catalog">Manage products</button><button class="button quiet" type="button" data-jump="seo">Edit product page SEO</button></div></div>
+            </div>
+            <div class="site-page-panel" id="sitePageShared" role="tabpanel" data-site-page-panel="shared" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">Shared site content</span><h3>Brand, navigation and footer</h3><div class="settings-copy-grid">
+                <fieldset><legend>Store branding</legend><label>Store name<input name="store_name" placeholder="Gemz.lk"></label><label>Logo subtitle<input name="brand_subtitle" placeholder="SRI LANKA"></label><label>Store logo URL<input name="store_logo_url" type="url" placeholder="https://…"><input id="storeLogoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-settings-upload="store_logo_url" data-preview-id="storeLogoPreview" data-feedback-id="storeLogoUpload"><div class="upload-feedback" id="storeLogoUpload" role="status" aria-live="polite" hidden></div><img class="setting-image-preview" id="storeLogoPreview" alt="Store logo preview" hidden></label><label>Favicon URL<input name="store_favicon_url" type="url" placeholder="https://…"><input id="storeFaviconFile" type="file" accept="image/png,image/x-icon,image/vnd.microsoft.icon,.ico" data-settings-upload="store_favicon_url" data-preview-id="storeFaviconPreview" data-feedback-id="storeFaviconUpload"><div class="upload-feedback" id="storeFaviconUpload" role="status" aria-live="polite" hidden></div><img class="setting-image-preview favicon-preview" id="storeFaviconPreview" alt="Favicon preview" hidden></label></fieldset>
+                <fieldset><legend>Navigation</legend><label>Home<input name="nav_home"></label><label>Collection<input name="nav_collection"></label><label>Gemstones<input name="nav_gemstones"></label><label>Jewellery<input name="nav_jewellery"></label><label>All jewellery<input name="nav_all_jewellery"></label><label>Watches<input name="nav_watches"></label><label>About<input name="nav_about"></label><label>Insights<input name="nav_insights"></label><label>Contact<input name="nav_contact"></label><label>Account<input name="nav_account"></label></fieldset>
+                <fieldset><legend>Footer</legend><label>Store description<textarea name="footer_tagline" rows="3"></textarea></label><label>Explore column<input name="footer_explore_title"></label><label>Account column<input name="footer_account_title"></label><label>Contact column<input name="footer_contact_title"></label><label>Copyright text<input name="footer_copyright"></label><label>Footer motto<input name="footer_motto"></label></fieldset>
+              </div></div>
+            </div>
+            <div class="settings-submit"><button class="button primary" type="submit">Save page changes</button><p class="notice" id="settingsNotice" role="status"></p></div>
+          </form>
+        </section>
+
+        <section class="view" id="view-seo">
+          <div class="toolbar"><div><span class="eyebrow">Search and social visibility</span><h2>SEO Dashboard</h2><p class="settings-intro">Manage how Gemz.lk appears in search results, social previews, and analytics.</p></div></div>
+          <nav class="seo-tabs" aria-label="SEO dashboard sections" role="tablist">
+            <button type="button" class="active" role="tab" aria-selected="true" data-seo-tab="overview">📊 Overview</button>
+            <button type="button" role="tab" aria-selected="false" data-seo-tab="technical">⚡ Technical SEO</button>
+            <button type="button" role="tab" aria-selected="false" data-seo-tab="offpage">🔗 Off-Page SEO</button>
+            <button type="button" role="tab" aria-selected="false" data-seo-tab="tools">🛠️ Tools &amp; Analytics</button>
+            <button type="button" role="tab" aria-selected="false" data-seo-tab="sitemap">📄 Sitemap &amp; Robots</button>
+          </nav>
+          <form id="seoForm" class="settings-layout seo-layout">
+            <div class="seo-panel" data-seo-panel="overview">
+              <div class="panel settings-group wide"><span class="eyebrow">🏷️ Meta tags</span><h3>Search result preview</h3><p class="settings-intro">These values apply to the homepage by default. Page specific titles and descriptions can be set below.</p>
+                <div class="settings-copy-grid seo-defaults-grid">
+                  <label>Meta title<input name="seo_home_title" id="seoMetaTitle" maxlength="70" placeholder="Gemz.lk | Fine Gems & Jewellery"><span class="field-help"><span id="seoTitleCount">0</span>/60 characters (ideal: 50–60)</span></label>
+                  <label>Meta description<textarea name="meta_description" id="seoMetaDescription" maxlength="320" rows="3" placeholder="Describe the store and what customers can find."></textarea><span class="field-help"><span id="seoDescriptionCount">0</span>/160 characters (ideal: 150–160)</span></label>
+                </div>
+                <article class="seo-preview"><span class="eyebrow">Search Result Preview</span><b id="seoSearchTitle">Gemz.lk</b><small id="seoSearchURL">https://gemz.lk</small><p id="seoSearchDescription">Add a concise description of the store.</p></article>
+              </div>
+              <div class="panel settings-group wide"><span class="eyebrow">🖼️ Open Graph</span><h3>Social preview</h3><p class="settings-intro">Controls how a page looks when shared on Facebook, WhatsApp, X, and other platforms.</p>
+                <div class="settings-copy-grid seo-defaults-grid">
+                  <label>OG title<input name="seo_og_title" placeholder="Same as meta title"></label>
+                  <label>OG description<textarea name="seo_og_description" rows="3" placeholder="Same as meta description"></textarea></label>
+                  <label class="seo-image-field">OG image URL<input name="seo_og_image" type="url" placeholder="https://…"><span class="field-help">Recommended size: 1200 × 630 pixels. Selecting a file uploads it immediately.</span><input id="seoOgImageFile" type="file" accept="image/jpeg,image/png,image/webp" data-settings-upload="seo_og_image" data-preview-id="seoOgImagePreview" data-feedback-id="seoOgImageUpload"><div class="upload-feedback" id="seoOgImageUpload" role="status" aria-live="polite" hidden></div><img class="setting-image-preview" id="seoOgImagePreview" alt="Social share image preview" hidden></label>
+                </div>
+                <article class="seo-preview og-preview"><span class="eyebrow">Open Graph Preview</span><div id="seoOgImagePreviewCard" class="og-image-placeholder">Gemz.lk</div><small id="seoOgDomain">gemz.lk</small><b id="seoOgTitlePreview">Gemz.lk</b><p id="seoOgDescriptionPreview">Add a concise description of the store.</p></article>
+              </div>
+            </div>
+
+            <div class="seo-panel" data-seo-panel="technical" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">🌐 Site configuration</span><h3>Canonical and language settings</h3>
+                <div class="settings-copy-grid seo-defaults-grid">
+                  <label>Site URL (production)<input name="seo_site_url" type="url" placeholder="https://gemz.lk"><span class="field-help">Used for canonical links and generated sitemap links.</span></label>
+                  <label>Language<input name="seo_language" maxlength="12" placeholder="en"><span class="field-help">ISO language code, such as en or en-LK.</span></label>
+                  <label>Default title template<input name="seo_title_template" placeholder="{page} | {site}"><span class="field-help">Use {page} and {site} as placeholders.</span></label>
+                  <label>Search keywords<input name="seo_keywords" placeholder="Ceylon sapphires, natural gemstones…"></label>
+                  <label>Robots directive<select name="seo_robots"><option value="index,follow">Index and follow links</option><option value="noindex,follow">Do not index, follow links</option><option value="noindex,nofollow">Do not index or follow links</option></select></label>
+                  <label>Theme color<input name="seo_theme_color" type="color" value="#171b29"></label>
+                </div>
+              </div>
+              <div class="panel settings-group wide"><span class="eyebrow">📱 Mobile responsiveness &amp; speed</span><h3>Storefront checks</h3><div class="seo-check-grid">
+                <article><b>✓ Responsive viewport</b><p>All storefront pages include a mobile viewport declaration.</p><code>&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;</code></article>
+                <article><b>✓ Mobile navigation and safe area</b><p>Fixed bottom navigation respects the device safe area.</p></article>
+                <article><b>✓ Touch-friendly controls and inputs</b><p>Mobile controls have 44px or larger targets; form text uses a 16px base size to avoid iOS zoom.</p></article>
+                <article><b>✓ Responsive product grid</b><p>Catalog grid uses two columns on phones, three on tablets and four on wide screens.</p></article>
+                <article><b>○ Slide-up inquiry cart</b><p>The cart opens as a responsive page; a drawer is not enabled.</p></article>
+                <article><b>✓ Lazy product images and video</b><p>Product images load as they approach the viewport; homepage videos load near view.</p></article>
+                <article><b>✓ GPU-friendly motion and font preconnect</b><p>Motion uses transform and opacity; Google Fonts use preconnect hints.</p></article>
+                <article><b>⚠ Image compression</b><p>Use WebP or compressed images to reduce transfer size.</p></article>
+                <article><b>⚠ Server compression and CDN</b><p>Configure Brotli or gzip and a CDN in the hosting provider.</p></article>
+              </div></div>
+              <div class="panel settings-group wide"><span class="eyebrow">Structured data</span><h3>Store information for search engines</h3>
+                <div class="settings-copy-grid seo-defaults-grid">
+                  <label>Business / organization name<input name="seo_business_name"></label>
+                  <label>Business type<select name="seo_schema_type"><option value="JewelryStore">Jewellery store</option><option value="Store">Store</option><option value="Organization">Organization</option></select></label>
+                  <label>Business email<input name="seo_business_email" type="email"></label>
+                  <label>Business phone<input name="seo_business_phone" type="tel"></label>
+                  <label>Business address<input name="seo_business_address"></label>
+                  <label>Country<input name="seo_business_country" placeholder="Sri Lanka"></label>
+                </div>
+                <div class="seo-schema-status"><span>✓ Organization / store data</span><span>✓ Product data on product pages</span><span>✓ Breadcrumb data</span><span>○ Review ratings require a review system</span><span>○ Local business details require a verified address</span></div>
+              </div>
+              <div class="panel settings-group wide"><span class="eyebrow">Page search snippets</span><h3>Page SEO overrides</h3>
+                <div class="settings-copy-grid seo-pages-grid">
+                  <fieldset><legend>Collection</legend><label>SEO title<input name="seo_collection_title"></label><label>Meta description<textarea name="seo_collection_description" rows="3"></textarea></label></fieldset>
+                  <fieldset><legend>Insights</legend><label>SEO title<input name="seo_insights_title"></label><label>Meta description<textarea name="seo_insights_description" rows="3"></textarea></label></fieldset>
+                  <fieldset><legend>Contact</legend><label>SEO title<input name="seo_contact_title"></label><label>Meta description<textarea name="seo_contact_description" rows="3"></textarea></label></fieldset>
+                  <fieldset><legend>About</legend><label>SEO title<input name="seo_about_title"></label><label>Meta description<textarea name="seo_about_description" rows="3"></textarea></label></fieldset>
+                  <fieldset><legend>Product details</legend><label>SEO title<input name="seo_product_title"></label><label>Meta description<textarea name="seo_product_description" rows="3"></textarea></label></fieldset>
+                  <fieldset><legend>Inquiry cart</legend><label>SEO title<input name="seo_cart_title"></label><label>Meta description<textarea name="seo_cart_description" rows="3"></textarea></label></fieldset>
+                  <fieldset><legend>Account login</legend><label>SEO title<input name="seo_login_title"></label><label>Meta description<textarea name="seo_login_description" rows="3"></textarea></label></fieldset>
+                </div>
+              </div>
+            </div>
+
+            <div class="seo-panel" data-seo-panel="offpage" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">📣 Social media signals</span><h3>Social profile links</h3><p class="settings-intro">Saved profile links are displayed in the storefront footer and can be shared with search visitors.</p>
+                <div class="settings-copy-grid seo-defaults-grid">
+                  <label>Facebook page URL<input name="seo_social_facebook" type="url" placeholder="https://facebook.com/your-page"></label>
+                  <label>Instagram profile URL<input name="seo_social_instagram" type="url" placeholder="https://instagram.com/your-profile"></label>
+                  <label>X profile URL<input name="seo_social_x" type="url" placeholder="https://x.com/your-profile"></label>
+                  <label>Twitter / X username<input name="seo_twitter_handle" placeholder="@yourstore"></label>
+                  <label>YouTube channel URL<input name="seo_social_youtube" type="url" placeholder="https://youtube.com/@your-channel"></label>
+                  <label>LinkedIn page URL<input name="seo_social_linkedin" type="url" placeholder="https://linkedin.com/company/your-page"></label>
+                  <label>Pinterest profile URL<input name="seo_social_pinterest" type="url" placeholder="https://pinterest.com/your-profile"></label>
+                  <label>TikTok profile URL<input name="seo_social_tiktok" type="url" placeholder="https://tiktok.com/@your-profile"></label>
+                  <label>WhatsApp Business URL or number<input name="seo_social_whatsapp" placeholder="https://wa.me/94… or +94…"></label>
+                </div>
+              </div>
+              <div class="panel settings-group wide"><span class="eyebrow">🔗 Backlink strategy</span><h3>Build useful links to your store</h3><div class="seo-check-grid">
+                <article><b>📝 Blog &amp; content</b><p>Publish gemstone guides, care advice, and buying information.</p></article>
+                <article><b>🤝 Business directories</b><p>Keep verified business listings consistent with your public contact details.</p></article>
+                <article><b>🎯 Collaborations</b><p>Work with relevant gem and jewellery publishers on useful features.</p></article>
+                <article><b>💬 Communities</b><p>Answer real questions and share relevant pages where they help readers.</p></article>
+              </div><label>Store URL to share<input id="seoBacklinkURL" readonly></label><button class="small-button" type="button" id="copyBacklinkURL">Copy URL</button><p class="settings-intro">Social sharing can help people discover the store. Search rankings depend on many factors.</p></div>
+            </div>
+
+            <div class="seo-panel" data-seo-panel="tools" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">📊 Tools &amp; analytics</span><h3>Connect measurement tools</h3>
+                <div class="settings-copy-grid seo-defaults-grid">
+                  <label>Google Analytics 4 measurement ID<input name="seo_ga4_id" placeholder="G-XXXXXXXXXX"><span class="field-help">Optional when Google Tag Manager manages GA4.</span></label>
+                  <label>Google Tag Manager container ID<input name="seo_gtm_id" placeholder="GTM-XXXXXXX"></label>
+                  <label>Google Search Console verification<input name="seo_google_verification"></label>
+                  <label>Bing Webmaster verification<input name="seo_bing_verification"></label>
+                  <label>AdSense publisher ID<input name="seo_adsense_id" id="seoAdsenseId" placeholder="ca-pub-0000000000000000"><span class="field-help">Loads the AdSense library and creates its standard ads.txt seller line; ad placements still need AdSense unit code.</span></label>
+                  <label>Facebook / Meta Pixel ID<input name="seo_facebook_pixel_id" placeholder="Numeric pixel ID"></label>
+                  <label class="full">Additional ads.txt lines<textarea name="seo_ads_txt_lines" rows="4" placeholder="Add any other complete seller declaration lines, one per line."></textarea><span class="field-help">These lines are added to the generated AdSense publisher line when you download ads.txt.</span></label>
+                  <label class="full">Conversions API access token<input name="seo_capi_access_token" id="seoCapiToken" type="password" autocomplete="new-password" placeholder="Enter token to save or rotate"><span class="field-help">Stored in an admin-only database table. It is never sent to public storefront pages. Purchase events need a server-side checkout/event endpoint.</span></label>
+                  <label class="check-row"><input type="checkbox" name="seo_capi_clear_token" id="seoCapiClearToken"> Remove the saved Conversions API token</label>
+                  <label>Test event code<input name="seo_capi_test_code" placeholder="Optional test-only code"><span class="field-help">Remove after testing. No purchase checkout is connected on this storefront.</span></label>
+                  <label class="full">Custom header code<textarea name="seo_custom_head" rows="5" placeholder="Analytics or verification snippets only. Do not paste private tokens."></textarea><span class="field-help">This code is public and runs on storefront pages after you save.</span></label>
+                  <label class="full">Custom footer code<textarea name="seo_custom_footer" rows="5" placeholder="Public chat widgets or other page scripts."></textarea><span class="field-help">This code is public and runs on storefront pages after you save.</span></label>
+                </div>
+                <div class="seo-check-grid">
+                  <article><b>Google Analytics and Tag Manager</b><p>Create a web stream in Analytics and paste its Measurement ID, or create a Tag Manager container and enter its container ID. Avoid configuring the same tag in both places.</p></article>
+                  <article><b>Search Console</b><p>Add the production URL as a property, select HTML tag verification, then paste only the verification content value above. Submit the generated sitemap after uploading it.</p></article>
+                  <article><b>AdSense</b><p>Verify and approve the site in AdSense first. Add the publisher ID and ads.txt seller lines; create ad units separately before expecting ads to appear.</p></article>
+                  <article><b>Facebook Conversions API</b><p>The private token is stored for administrators. Sending purchase events requires a server endpoint and a checkout event source; neither is connected to this enquiry-only storefront.</p></article>
+                </div><p class="notice" id="seoSecretStatus" role="status"></p>
+              </div>
+            </div>
+
+            <div class="seo-panel" data-seo-panel="sitemap" hidden>
+              <div class="panel settings-group wide"><span class="eyebrow">🗺️ Sitemap.xml</span><h3>Generate a sitemap file</h3><p class="settings-intro">Builds a downloadable XML snapshot from the current published catalog and pages. This static site cannot publish a database-backed sitemap automatically; upload the downloaded file to the site root after catalog updates.</p><div class="seo-action-row"><button class="button primary" type="button" id="generateSitemap">Generate sitemap</button><button class="button quiet" type="button" id="downloadSitemap" disabled>Download sitemap.xml</button><span id="sitemapCount" class="field-help"></span></div><pre class="seo-file-preview" id="sitemapPreview">Generate a sitemap to preview its contents.</pre></div>
+              <div class="panel settings-group wide"><span class="eyebrow">🤖 Robots.txt</span><h3>Prepare crawler rules</h3><p class="settings-intro">Edit rules, then download robots.txt and upload it to the site root. Static hosting does not publish browser-generated files by itself.</p><label>Robots file contents<textarea name="seo_robots_txt" id="robotsText" rows="7" placeholder="User-agent: *&#10;Allow: /"></textarea></label><div class="seo-action-row"><button class="button quiet" type="button" id="previewRobots">Update preview</button><button class="button quiet" type="button" id="downloadRobots">Download robots.txt</button></div><pre class="seo-file-preview" id="robotsPreview"></pre></div>
+              <div class="panel settings-group wide"><span class="eyebrow">📣 Ads.txt</span><h3>Download seller declarations</h3><p class="settings-intro">Creates an ads.txt file from your AdSense publisher ID and any additional seller lines. Upload the file to the site root after downloading.</p><div class="seo-action-row"><button class="button quiet" type="button" id="downloadAdsTxt">Download ads.txt</button></div><pre class="seo-file-preview" id="adsTxtPreview">Enter a publisher ID or additional seller lines to preview ads.txt.</pre></div>
+            </div>
+            <div class="seo-submit-global"><button class="button primary" type="submit">Save SEO settings</button><p class="notice" id="seoNoticeGlobal" role="status"></p></div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="editorDialog" class="editor-dialog"><form id="editorForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow" id="editorEyebrow">Catalog</span><h2 id="editorTitle">Edit item</h2></div><button type="button" class="close-button" id="closeDialog" aria-label="Close">×</button></div><div id="editorFields" class="editor-fields"></div><div class="dialog-actions"><button type="button" class="button quiet" id="cancelDialog">Cancel</button><button type="submit" class="button primary" id="saveRecord">Save changes</button></div></form></dialog>
+
+  <dialog id="categoryDialog" class="editor-dialog"><form id="categoryForm" method="dialog"><div class="dialog-head"><div><span class="eyebrow">Product organization</span><h2 id="categoryDialogTitle">Add category</h2></div><button type="button" class="close-button" id="closeCategoryDialog" aria-label="Close">×</button></div><div class="editor-fields"><label>Product type<select name="product_type" required><option value="gem">Gemstone</option><option value="jewellery">Jewellery</option><option value="watch">Watch</option></select></label><label>Category name<input name="name" required maxlength="80" autocomplete="off"></label><label>Display order<input name="sort_order" type="number" value="0"></label><p class="field-help full">Categories appear in product forms and storefront navigation. A category in use cannot be deleted.</p></div><div class="dialog-actions"><button type="button" class="button quiet" id="cancelCategoryDialog">Cancel</button><button type="submit" class="button primary">Save category</button></div></form></dialog>
+
+  <script src="js/supabase-config.js?v=config-1"></script>
+  <script src="js/admin.js?v=admin-3"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Us — Gemz.lk</title>
+<link rel="icon" type="image/svg+xml" href="assets/gemz-favicon.svg?v=brand-1">
+<link rel="preload" as="image" href="assets/gemz-logo-light.png?v=brand-1" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="css/style.css?v=style-12"><script>document.documentElement.classList.add('js')</script>
+</head><body>
+<div id="site-header"></div>
+<main>
+<section class="page-hero"><div class="wrap"><span class="eyebrow" data-setting="contact_eyebrow">Get in touch</span><h1 data-setting="contact_title" style="font-size:clamp(2.6rem,6vw,5rem)">Contact Us</h1><p data-setting="contact_description">Tell us what you are looking for and we will respond personally.</p></div></section>
+<section><div class="wrap contact-grid">
+  <div data-reveal>
+    <h2 style="font-size:2.4rem;margin-bottom:20px" data-setting="contact_visit_title">Visit &amp; Connect</h2>
+    <div class="info-row"><span class="ico" id="i1" aria-hidden="true"></span><div><b data-setting="contact_phone_label">Call</b><a id="contactPhoneInfo" href="tel:+94112345678" data-setting="contact_phone">+94 11 234 5678</a></div></div>
+    <div class="info-row"><span class="ico" id="i2" aria-hidden="true"></span><div><b data-setting="contact_email_label">Email</b><a id="contactEmailInfo" href="mailto:info@gemz.lk" data-setting="contact_email">info@gemz.lk</a></div></div>
+    <div class="info-row"><span class="ico" id="i3"></span><div><b data-setting="contact_location_label">Location</b><span data-setting="contact_address">Colombo, Sri Lanka</span></div></div>
+    <p data-setting="contact_note" style="margin-top:20px;font-size:.85rem;opacity:.6">Placeholder details — replace with your real phone, email and address.</p>
+  </div>
+  <form class="f" id="form" data-reveal>
+    <div class="row2"><div class="field"><label for="contactName">Name</label><input id="contactName" name="name" autocomplete="name" required></div><div class="field"><label for="contactEmail">Email</label><input id="contactEmail" type="email" name="email" autocomplete="email" required></div></div>
+    <div class="row2"><div class="field"><label for="contactPhone">Phone</label><input id="contactPhone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="gemsel">Product</label><select name="product" id="gemsel"><option value="">General enquiry</option></select></div></div>
+    <div class="field"><label for="contactMessage">Message</label><textarea id="contactMessage" name="msg" rows="5" required></textarea></div>
+    <button class="btn btn-gold" type="submit" style="justify-self:start">Send Enquiry</button>
+    <span class="field-help">Your enquiry opens in WhatsApp with the selected product and your details. Tap Send there to deliver it.</span>
+    <p class="note" id="note" aria-live="polite"></p>
+  </form>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/supabase-config.js?v=config-1"></script>
+<script src="js/app.js?v=app-9"></script>
+<script>
+window.GEMZ_READY.then(()=>{
+  i1.innerHTML=icon.phone;i2.innerHTML=icon.mail;i3.innerHTML=icon.pin;
+  [i1,i2,i3].forEach(e=>e.firstChild.setAttribute('style','width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6'));
+  const params=new URLSearchParams(location.search),requested=params.get('product')||params.get('gem')||params.get('jewellery');if(requested)gemsel.value=requested;
+  function populateProducts(){
+    const selected=requested||gemsel.value;
+    const products=[...GEMS,...JEWELLERY_PRODUCTS,...WATCH_PRODUCTS];
+    gemsel.innerHTML='<option value="">General enquiry</option>'+products.map(product=>`<option value="${htmlEscape(product.slug)}">${htmlEscape(product.name)}</option>`).join('');
+    if(selected&&!products.some(product=>product.slug===selected))gemsel.add(new Option(`Other: ${selected}`,selected));
+    if(selected)gemsel.value=selected;
+  }
+  populateProducts();
+  function refreshContactPage(){
+    populateProducts();
+    const phone=String(SITE_SETTINGS.contact_phone||'+94 11 234 5678');
+    const email=String(SITE_SETTINGS.contact_email||'info@gemz.lk');
+    document.getElementById('contactPhoneInfo').href=`tel:${phone.replace(/[^+\d]/g,'')}`;
+    document.getElementById('contactEmailInfo').href=`mailto:${encodeURIComponent(email)}`;
+  }
+  refreshContactPage();
+  onPageRefresh(refreshContactPage);
+  form.onsubmit=e=>{e.preventDefault();
+    const d=new FormData(form);
+    const submitButton=form.querySelector('[type="submit"]');
+    submitButton.disabled=true;
+    const productSlug=String(d.get('product')||''),productDetails=whatsAppProductDetails(productSlug?[productSlug]:[]);
+    const message=whatsAppInquiryMessage({products:productDetails,name:d.get('name'),email:d.get('email'),phone:d.get('phone'),message:d.get('msg'),site:SITE_SETTINGS.store_name||location.host});
+    const whatsappURL=whatsAppChatURL(SITE_SETTINGS.whatsapp_number,message);
+    if(!whatsappURL){note.textContent=`WhatsApp is not configured yet. Please call ${SITE_SETTINGS.contact_phone||'the store'} or email ${SITE_SETTINGS.contact_email||'the store'}.`;submitButton.disabled=false;return}
+    launchWhatsAppChat(whatsappURL);note.innerHTML=whatsAppReadyMarkup(whatsappURL);
+    if(window.GEMZ_SUPABASE_CONFIG?.url&&window.GEMZ_SUPABASE_CONFIG?.anonKey)createInquiry({name:d.get('name'),email:d.get('email'),phone:d.get('phone'),product_slug:productSlug,message}).catch(error=>console.warn('Could not save the WhatsApp enquiry to the admin dashboard.',error));
+    submitButton.disabled=false;
+  };
+  boot('contact');
+});
+</script>
+</body></html>

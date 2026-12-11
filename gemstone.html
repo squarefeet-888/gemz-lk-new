@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemstone — Gemz.lk</title>
+<link rel="icon" type="image/svg+xml" href="assets/gemz-favicon.svg?v=brand-1">
+<link rel="preload" as="image" href="assets/gemz-logo-light.png?v=brand-1" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="css/style.css?v=style-12"><script>document.documentElement.classList.add('js')</script>
+</head><body>
+<div id="site-header"></div>
+<main>
+<section><div class="wrap">
+  <p style="font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:30px"><a href="collection.html#gem" style="opacity:.6">← GEM</a></p>
+  <div class="empty loading-state" id="productLoading" role="status">Loading gemstone details…</div>
+  <div class="detail" id="detail" hidden></div>
+</div></section>
+<section class="collection"><div class="wrap center"><span class="eyebrow">Discover More</span><h2>You May Also Admire</h2></div>
+  <div class="wrap"><div class="grid" id="more"></div></div></section>
+</main>
+<div id="site-footer"></div>
+<script src="js/supabase-config.js?v=config-1"></script>
+<script src="js/app.js?v=app-9"></script>
+<script>
+window.GEMZ_CONTENT_READY.then(()=>{
+  const slug=new URLSearchParams(location.search).get('slug');
+  function renderGemstone(){
+    const g=GEMS.find(item=>item.slug===slug);
+    const detail=document.getElementById('detail');
+    if(!g){
+      if(window.GEMZ_CONTENT_PENDING){
+        document.title='Loading gemstone — Gemz.lk';
+        document.getElementById('productLoading').hidden=false;
+        return;
+      }
+      document.title='Gemstone unavailable — Gemz.lk';
+      document.getElementById('productLoading').hidden=true;
+      detail.hidden=false;
+      detail.innerHTML='<div class="empty"><h2>Gemstone unavailable</h2><p>This item is not currently listed.</p><a class="btn btn-dark" href="collection.html?section=gem">Browse gemstones</a></div>';
+      document.getElementById('more').innerHTML=GEMS.slice(0,3).map(cardHTML).join('');
+      return;
+    }
+    document.getElementById('productLoading').hidden=true;
+    detail.hidden=false;
+    document.title=g.name+' — Gemz.lk';
+    applySeoSettings({title:g.seo_title||`${g.name} | ${SITE_SETTINGS.store_name||'Gemz.lk'}`,description:g.seo_description||g.description||g.text,image:g.image_url,type:'product',product:g});
+    const gemDetails=[
+      ['Code No',g.codeNo||'—'],['Stone',g.stone||g.name],['Weight',g.weight||'—'],['Clarity Grade',g.clarity_grade||g.clarity||'—'],['Colour',g.colour||'—'],
+      ['Origin',g.origin||'—'],['Dimensions',g.dimensions||'—'],['Shape',g.shape||'—'],['Cut',g.cut||'—'],['Treatment',g.treat||'—'],
+      ['Certificate',g.certificate||'—'],['Comment',g.comment||'—']
+    ];
+    const standardGemFields=new Set(['codeNo','weight','stone','clarity','clarity_grade','colour','origin','hardness','dimensions','shape','cut','treat','certificate','comment']);
+    const extraDetails=Object.entries(g.specs||{}).filter(([key,value])=>value&&!standardGemFields.has(key)).map(([key,value])=>[key.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,letter=>letter.toUpperCase()),value]);
+    gemDetails.push(...extraDetails);
+    const detailRows=rows=>rows.map(([label,value])=>`<tr><td>${htmlEscape(label)}</td><td>${htmlEscape(value)}</td></tr>`).join('');
+    const hasUploadedImage=Boolean(g.image_url);
+    const visual=hasUploadedImage?`<img src="${htmlEscape(g.image_url)}" alt="${htmlEscape(g.name)}">`:gemSVG(g,'d');
+    const viewerBackground=hasUploadedImage?'':` style="background:${bgOf(g)}"`;
+    detail.innerHTML=`
+    <div class="viewer${hasUploadedImage?' has-product-image':''}"${viewerBackground}><div class="gem3d">${visual}</div>${hasUploadedImage?'':'<small>Drag to rotate</small>'}</div>
+    <div>
+      <span class="eyebrow">Natural Gemstone</span><h1 style="font-size:clamp(2.4rem,5vw,4.2rem)">${htmlEscape(g.name)}</h1>
+      <p class="lead" style="margin-top:20px">${htmlEscape(g.text)}</p>
+      <div class="detail-spec"><h2>GEM DETAILS</h2><table class="specs">${detailRows(gemDetails)}</table></div>
+      <div class="detail-actions"><button class="btn btn-gold" id="add">Add to Inquiry</button><a class="btn btn-ghost" href="contact.html?gem=${encodeURIComponent(g.slug)}">Request Price</a></div>
+      <p class="note" id="msg" style="margin-top:14px" aria-live="polite"></p>
+    </div>`;
+    window.GEMZ_REFRESH_IMAGE_ZOOM?.();
+    document.getElementById('add').onclick=()=>{Cart.add(g.slug);document.getElementById('msg').textContent=g.name+' added to your inquiry cart.'};
+    document.getElementById('more').innerHTML=GEMS.filter(item=>item.slug!==g.slug).slice(0,3).map(cardHTML).join('');
+    initViewer();initTilt(document.getElementById('more'));
+  }
+  renderGemstone();
+  boot('collection');
+  onPageRefresh(renderGemstone);
+});
+</script>
+</body></html>
