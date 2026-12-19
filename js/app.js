@@ -762,7 +762,7 @@ function onPageRefresh(callback){
   if(window.GEMZ_CONTENT_LOADED!==undefined||!window.GEMZ_CONTENT_PENDING)callback();
 }
 function boot(active){layout(active);window.GEMZ_APP_BOOTED=true;initFX();applySiteSettings();return Promise.resolve();}
-function applySiteSettings(){
+function applySiteSettings(){Object.assign(SITE_SETTINGS,{home_gem_title:'Gemstone Collection',home_jewellery_title:'Jewellery',home_watch_title:'A Watch Worth a Closer Look'});
   const setText=(selector,value)=>{const node=document.querySelector(selector);if(node&&value)node.textContent=value};
   const heroOverlay=Number(SITE_SETTINGS.hero_overlay_darkness),hero=document.querySelector('.hero');
   if(hero)hero.style.setProperty('--hero-overlay-opacity',String(Number.isFinite(heroOverlay)?Math.max(0,Math.min(100,heroOverlay))/100:1));
