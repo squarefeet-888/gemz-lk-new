@@ -2,8 +2,8 @@
    Create your own Supabase project and replace the two placeholder values below.
    Never put a service_role key or database password in this file. */
 window.GEMZ_SUPABASE_CONFIG = {
-  url: 'https://jrroxfljcaadiqirosrk.supabase.co',
-  anonKey: 'sb_publishable_gd4N8UzjSJHEnQtBfsOdfQ_smZN_ocQ'
+  url: 'https://tuiqjhsrxjaxdtyusvyw.supabase.co',
+  anonKey: 'sb_publishable_plwHD-ZaokCUbGa67r7Iww_iww3BZSP'
 };
 window.GEMZ_SUPABASE_READY = null;
 window.GEMZ_GET_SUPABASE = () => {
