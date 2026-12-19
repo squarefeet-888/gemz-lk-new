@@ -243,11 +243,15 @@
   }
 
   function openEditor(kind,row=null){
-    state.editing={kind,id:row?.id||null};
-    $('#editorEyebrow').textContent=kind==='product'?'Catalog item':'Journal article';
-    $('#editorTitle').textContent=row?`Edit ${kind}`:`Add ${kind}`;
-    $('#editorFields').innerHTML=kind==='product'?productFields(row):articleFields(row);
-    const dialog=$('#editorDialog');if(dialog.open)dialog.close();dialog.showModal();
+    try{
+      state.editing={kind,id:row?.id||null};
+      $('#editorEyebrow').textContent=kind==='product'?'Catalog item':'Journal article';
+      $('#editorTitle').textContent=row?`Edit ${kind}`:`Add ${kind}`;
+      $('#editorFields').innerHTML=kind==='product'?productFields(row):articleFields(row);
+      const dialog=$('#editorDialog');
+      dialog.style.display='block';dialog.style.position='fixed';dialog.style.inset='50% auto auto 50%';dialog.style.transform='translate(-50%,-50%)';dialog.style.zIndex='9999';dialog.style.overflow='auto';
+      if(!dialog.open){try{dialog.showModal()}catch{dialog.setAttribute('open','')}}
+    }catch(error){notify('Edit open error: '+(error.message||error),'error')}
   }
   function openCategoryEditor(category=null){
     state.editingCategory=category?.id||null;
