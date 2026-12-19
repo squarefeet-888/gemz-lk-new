@@ -42,19 +42,19 @@
 
 <!-- Running gemstone cards -->
 <section class="collection" id="gem-boxes" data-home-section-setting="home_gems_enabled">
-  <div class="wrap center"><span class="eyebrow" data-reveal data-setting="home_gem_eyebrow">From Ceylon</span><h2 data-reveal data-setting="home_gem_title">Gem &amp; Jewellery</h2><p class="lead" data-reveal data-setting="home_gem_description">Browse our natural Gem &amp; Jewellery selection.</p></div>
+  <div class="wrap center"><span class="eyebrow" data-reveal data-setting="home_gem_eyebrow">From Ceylon</span><h2 data-reveal data-setting="home_gem_title">Gemstone Collection</h2><p class="lead" data-reveal data-setting="home_gem_description">Browse our natural gemstone selection.</p></div>
   <div class="wrap track-wrap auto-scroll-viewport" id="gemScroller" role="region" aria-label="Gem &amp; Jewellery" tabindex="0"><div class="track" id="gemTrack"></div></div>
-  <div class="center" style="margin-top:30px"><a href="collection.html?section=gem" class="btn btn-ghost">View all Gem &amp; Jewellery</a></div>
+  <div class="center" style="margin-top:30px"><a href="collection.html?section=gem" class="btn btn-ghost">View all Gemstones</a></div>
 </section>
 
 <!-- Running jewellery cards -->
 <section class="jewellery-showcase" id="jewellery-boxes" data-home-section-setting="home_jewellery_enabled">
-  <div class="wrap center"><span class="eyebrow" data-reveal data-setting="home_jewellery_eyebrow">Designed for every occasion</span><h2 data-reveal data-setting="home_jewellery_title">AI Studio</h2><p class="lead" data-reveal data-setting="home_jewellery_description">Explore rings, pendants, necklaces and more.</p></div>
-  <div class="wrap track-wrap auto-scroll-viewport" id="jewelleryScroller" role="region" aria-label="AI Studio" tabindex="0"><div class="track jewellery-track" id="jewelleryTrack"></div></div>
-  <div class="center" style="margin-top:30px"><a href="collection.html?section=jewellery" class="btn btn-ghost">Explore AI Studio</a></div>
+  <div class="wrap center"><span class="eyebrow" data-reveal data-setting="home_jewellery_eyebrow">Designed for every occasion</span><h2 data-reveal data-setting="home_jewellery_title">Jewellery</h2><p class="lead" data-reveal data-setting="home_jewellery_description">Explore rings, pendants, necklaces and more.</p></div>
+  <div class="wrap track-wrap auto-scroll-viewport" id="jewelleryScroller" role="region" aria-label="Jewellery" tabindex="0"><div class="track jewellery-track" id="jewelleryTrack"></div></div>
+  <div class="center" style="margin-top:30px"><a href="collection.html?section=jewellery" class="btn btn-ghost">Explore Jewellery</a></div>
 </section>
 
-<!-- Constructions feature -->
+<!-- Watch feature -->
 <section class="watch-feature" id="watch-box" data-home-section-setting="home_watch_enabled">
   <div class="wrap watch-panel">
     <div class="watch-clip">
@@ -64,7 +64,7 @@
       </video>
       <span class="clip-label">A closer look</span>
     </div>
-    <div class="watch-copy"><span class="eyebrow" data-setting="home_watch_eyebrow">Time, considered</span><h2 data-setting="home_watch_title">Constructions</h2><p data-setting="home_watch_description">Explore our Constructions selection and enquire for availability and details.</p><a href="collection.html?section=watch" class="btn btn-gold">Discover Constructions</a></div>
+    <div class="watch-copy"><span class="eyebrow" data-setting="home_watch_eyebrow">Time, considered</span><h2 data-setting="home_watch_title">A Watch Worth a Closer Look</h2><p data-setting="home_watch_description">Explore our watch selection and enquire for availability and details.</p><a href="collection.html?section=watch" class="btn btn-gold">Discover Watches</a></div>
   </div>
 </section>
 
@@ -98,7 +98,7 @@ function renderHome(){
   const arrivals=(featuredProducts.length?featuredProducts:GEMS).slice(0,4);
   setupHomeScroller('arrivalsCarousel','arrivals',arrivals,(product,index,copy)=>cardHTML(product,`arrival-${copy}-${index}`),'<p class="empty-content">New products will be added soon. <a class="text-link" href="collection.html">Explore the collection</a></p>');
   setupHomeScroller('gemScroller','gemTrack',GEMS,(gem,index,copy)=>cardHTML(gem,`home-gem-${copy}-${index}`),'<p class="empty-content">No Gem &amp; Jewellery are listed right now. <a class="text-link" href="contact.html">Ask us about availability</a></p>');
-  setupHomeScroller('jewelleryScroller','jewelleryTrack',JEWELLERY_CATEGORIES,category=>jewelleryCardHTML(category),'<p class="empty-content">AI Studio categories will be added soon.</p>');
+  setupHomeScroller('jewelleryScroller','jewelleryTrack',JEWELLERY_CATEGORIES,category=>jewelleryCardHTML(category),'<p class="empty-content">Jewellery categories will be added soon.</p>');
   initTilt(document);
 }
 boot('home');
