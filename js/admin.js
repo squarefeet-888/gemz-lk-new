@@ -425,11 +425,12 @@
       sort_order:Number(fd.get('sort_order')||0),specs:{...readSpecifications(form),_gallery_images:[fd.get('image_url_2'),fd.get('image_url_3')].map(value=>String(value||'').trim()).filter(Boolean)},visual:currentProduct?.visual||defaultVisual,updated_at:new Date().toISOString()
     }:{title:fd.get('title').trim(),slug:slugify(fd.get('slug')||fd.get('title')),category:fd.get('category').trim()||'Insight',excerpt:fd.get('excerpt').trim(),content:fd.get('content').trim(),cover_image:fd.get('cover_image')||null,status:fd.get('status'),updated_at:new Date().toISOString()};
     if(!record.slug)throw new Error('Enter a name that can be used to create a URL slug.');
+    if(kind==='product'&&state.products.some(item=>item.id!==state.editing.id&&item.slug===record.slug)){const code=slugify(record.specs?.['Code No']||'');record.slug=code?`${record.slug}-${code}`:`${record.slug}-${Date.now().toString(36)}`}
     const table=kind==='product'?'products':'articles';
     const query=state.editing.id?state.client.from(table).update(record).eq('id',state.editing.id):state.client.from(table).insert(record);
     const {error}=await query;
     if(error)throw error;
-    $('#editorDialog').close();notify(`${kind==='product'?'Product':'Article'} saved.`);announceStorefrontChange();await loadAll();
+    const d=$('#editorDialog');d.style.display='';d.close();notify(`${kind==='product'?'Product':'Article'} saved.`);announceStorefrontChange();await loadAll();
   }
   async function saveCategory(event){
     event.preventDefault();
@@ -617,7 +618,7 @@
       }
     });
     $('#editorFields').addEventListener('input',event=>{if(event.target.matches('[data-product-image-url]'))updateProductImagePreview(event.target.value);if(['productImageUrl2','productImageUrl3'].includes(event.target.id)){const preview=document.getElementById(event.target.id.replace('Url','Preview'));if(preview){preview.hidden=!event.target.value;if(event.target.value)preview.src=event.target.value}}});
-    $('#closeDialog').addEventListener('click',()=>$('#editorDialog').close());$('#cancelDialog').addEventListener('click',()=>$('#editorDialog').close());
+    const closeEditor=()=>{const d=$('#editorDialog');d.style.display='';if(d.open)d.close()};$('#closeDialog').addEventListener('click',closeEditor);$('#cancelDialog').addEventListener('click',closeEditor);
     $('#categoryForm').addEventListener('submit',event=>saveCategory(event).catch(error=>notify(error.message||'Could not save category.','error')));
     $('#closeCategoryDialog').addEventListener('click',()=>$('#categoryDialog').close());$('#cancelCategoryDialog').addEventListener('click',()=>$('#categoryDialog').close());
     $('#heroSettingsForm')?.addEventListener('submit',event=>saveHeroSettings(event).catch(error=>notify(error.message,'error')));
