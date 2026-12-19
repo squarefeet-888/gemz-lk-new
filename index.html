@@ -9,28 +9,25 @@
 <link rel="preload" as="image" href="assets/gemz-logo.png?v=brand-1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/style.css?v=style-12">
+<link rel="stylesheet" href="css/style.css?v=style-13">
 <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body class="home-page">
 <div id="site-header"></div>
 
 <main>
 <!-- HERO -->
-<section class="hero" id="home-video" data-home-section-setting="home_hero_enabled">
+<section class="hero hero-orbit" id="home-video" data-home-section-setting="home_hero_enabled">
   <div class="hero-bg"></div>
-  <video loop muted playsinline preload="none" id="heroVideo" data-lazy-video data-video-setting="hero_video_url" data-autoplay="true" aria-hidden="true"><source data-src=""></video>
-  <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow" data-setting="hero_eyebrow">Sri Lanka · Est. 1985</span>
-      <h1 data-setting="hero_title">Fine Gems &amp; Jewellery, <em>Made to Last</em></h1>
-      <p data-setting="hero_description">Discover natural Ceylon gemstones, considered jewellery and exceptional pieces selected with care.</p>
-    </div>
-    <nav class="hero-collection-links" aria-label="Browse collections">
-      <a href="collection.html?section=gem" class="btn btn-ghost">Gem &amp; Jewellery</a>
-      <a href="collection.html?section=jewellery" class="btn btn-ghost">AI Studio</a>
-    </nav>
+  <video class="hero-orbit-video" loop muted autoplay playsinline preload="auto" id="heroVideo" aria-hidden="true"><source src="assets/hero.mp4" type="video/mp4"></video>
+  <div class="hero-orbit-shade"></div>
+  <div class="hero-copy">
+    <span class="eyebrow" data-setting="hero_eyebrow">Sri Lanka · Est. 1985</span>
+    <h1 data-setting="hero_title">Fine Gems &amp; Jewellery, <em>Made to Last</em></h1>
+    <p data-setting="hero_description">Discover natural Ceylon gemstones, considered jewellery and exceptional pieces selected with care.</p>
   </div>
+  <svg class="hero-orbit-lines" viewBox="0 0 1000 450" aria-hidden="true"><ellipse cx="500" cy="225" rx="470" ry="195"/><ellipse cx="500" cy="225" rx="390" ry="150" opacity=".45"/></svg>
+  <div class="hero-orbit-cards" id="heroOrbitCards" aria-label="Gemz collections"></div>
   <div class="scroll-cue">Scroll</div>
 </section>
 
@@ -92,7 +89,7 @@
 
 <div id="site-footer"></div>
 <script src="js/supabase-config.js?v=gemz-separate-3"></script>
-<script src="js/app.js?v=app-9"></script>
+<script src="js/app.js?v=app-10"></script>
 <script>
 function renderHome(){
   document.getElementById('promoGem').innerHTML=gemSVG(GEMS[2]||GEMS[0],'promo');

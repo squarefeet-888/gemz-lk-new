@@ -7,7 +7,7 @@
 <link rel="preload" as="image" href="assets/gemz-logo-light.png?v=brand-1" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/style.css?v=style-12"><script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/style.css?v=style-13"><script>document.documentElement.classList.add('js')</script>
 </head><body>
 <div id="site-header"></div>
 <main>
@@ -15,7 +15,7 @@
     <p class="product-back"><a id="productBack" href="collection.html?section=jewellery">← JEWELLERY</a></p>
     <p class="empty loading-state" id="productLoading" role="status">Loading product details…</p>
     <div class="detail" hidden>
-      <div class="jewellery-product-visual" id="productVisual"></div>
+      <div class="product-gallery"><div class="jewellery-product-visual" id="productVisual"></div><div id="productThumbs"></div></div>
       <div>
         <span class="eyebrow" id="productEyebrow">Features &amp; Specifications</span>
         <h1 id="productName" class="product-title">Jewellery</h1>
@@ -32,8 +32,8 @@
   </div></section>
 </main>
 <div id="site-footer"></div>
-<script src="js/supabase-config.js?v=config-1"></script>
-<script src="js/app.js?v=app-9"></script>
+<script src="js/supabase-config.js?v=gemz-separate-3"></script>
+<script src="js/app.js?v=app-10"></script>
 <script>
 window.GEMZ_CONTENT_READY.then(async()=>{
   const params=new URLSearchParams(location.search);
@@ -79,12 +79,12 @@ window.GEMZ_CONTENT_READY.then(async()=>{
     document.getElementById('productDescription').textContent=product?.description||'Explore fine jewellery from Sri Lanka. Contact us for current availability and details.';
     const productVisual=document.getElementById('productVisual');
     productVisual.classList.toggle('has-product-image',Boolean(product?.image_url));
-    productVisual.innerHTML=product?.image_url?`<img src="${htmlEscape(product.image_url)}" alt="${htmlEscape(title)}">`:type==='watch'?'<span class="watch-glyph" aria-hidden="true">⌚</span>':jewelleryArt(category);
+    productVisual.innerHTML=product?.image_url?`<img id="productMainImage" src="${htmlEscape(product.image_url)}" alt="${htmlEscape(title)}">`:type==='watch'?'<span class="watch-glyph" aria-hidden="true">⌚</span>':jewelleryArt(category);document.getElementById('productThumbs').innerHTML=productThumbsHTML(productImages(product),title);initProductThumbs(document);
     window.GEMZ_REFRESH_IMAGE_ZOOM?.();
     const details=product?.specs||product?.details||product||{};
     const jewelleryRows=product&&type!=='watch'?JEWELLERY_DETAIL_FIELDS.map(label=>[label,details[label]||details[label.toLowerCase().replaceAll(' ','_')]]).filter(([,value])=>value):[];
     const knownFields=new Set(JEWELLERY_DETAIL_FIELDS.map(label=>label.toLowerCase().replaceAll(' ','_')));
-    jewelleryRows.push(...Object.entries(details).filter(([key,value])=>value&&!knownFields.has(key.toLowerCase().replaceAll(' ','_'))).map(([key,value])=>[key.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,letter=>letter.toUpperCase()),value]));
+    jewelleryRows.push(...Object.entries(details).filter(([key,value])=>value&&typeof value!=='object'&&!key.startsWith('_')&&!knownFields.has(key.toLowerCase().replaceAll(' ','_'))).map(([key,value])=>[key.replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/^./,letter=>letter.toUpperCase()),value]));
     if(!jewelleryRows.length)jewelleryRows.push(['Availability','Contact us for current availability and details.']);
     document.getElementById('productSpecs').innerHTML=jewelleryRows.map(([label,value])=>`<tr><td>${htmlEscape(label)}</td><td>${htmlEscape(value)}</td></tr>`).join('');
     document.getElementById('requestPrice').href=product?`contact.html?product=${encodeURIComponent(product.slug)}`:`contact.html?jewellery=${encodeURIComponent(category)}`;
