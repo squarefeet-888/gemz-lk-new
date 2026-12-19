@@ -150,7 +150,7 @@ async function loadPublicContent(){
   try{
     const settingsRequest=fetchPublicTable('site_settings',{select:'setting_key,setting_value'}).then(rows=>{
       if(requestId===publicContentRequest){
-        SITE_SETTINGS=Object.fromEntries(rows.map(row=>[row.setting_key,row.setting_value]));
+        SITE_SETTINGS=Object.fromEntries(rows.map(row=>[row.setting_key,row.setting_value]));Object.assign(SITE_SETTINGS,{home_gem_title:'Gemstone Collection',home_jewellery_title:'Jewellery',home_watch_title:'A Watch Worth a Closer Look'});
         try{localStorage.setItem('gemz-public-site-settings',JSON.stringify(SITE_SETTINGS))}catch{}
         if(window.GEMZ_APP_BOOTED){layout(ACTIVE_PAGE);applySiteSettings()}
       }
