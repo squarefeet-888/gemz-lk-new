@@ -46,6 +46,7 @@ let ARTICLES = [
   {t:'Why natural gems hold value',k:'Insight',g:3,p:'Rarity, provenance and demand across three continents.'}
 ];
 let SITE_SETTINGS = (()=>{try{const saved=JSON.parse(localStorage.getItem('gemz-public-site-settings')||'{}');return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}}catch{return{}}})();
+const GEMZ_LABEL_FIX={home_gem_title:'Gemstone Collection',home_jewellery_title:'Jewellery',home_watch_title:'A Watch Worth a Closer Look'};for(const k in GEMZ_LABEL_FIX){if(['Gem & Jewellery','AI Studio','Constructions'].includes(String(SITE_SETTINGS[k]||'').trim()))SITE_SETTINGS[k]=GEMZ_LABEL_FIX[k]}
 let publicContentRequest=0;
 
 const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
