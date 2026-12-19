@@ -14,7 +14,7 @@
   Object.assign(aboutDefaults,{whatsapp_enabled:'true',whatsapp_number:'',whatsapp_button_label:'Chat with us',whatsapp_greeting:'Hello! How can we help you today?',whatsapp_inquiry_template:'Hello, I would like to make an enquiry.\n\nProducts: {products}\n\nName: {name}\nEmail: {email}\nPhone: {phone}\n\nMessage: {message}\n\n{site}'});
   Object.assign(aboutDefaults,{hero_overlay_darkness:'100',home_hero_enabled:'true',home_arrivals_enabled:'true',home_gems_enabled:'true',home_jewellery_enabled:'true',home_watch_enabled:'true',home_videos_enabled:'true',home_video_1_enabled:'true',home_video_1_order:'1',home_video_1_size:'standard',home_video_1_eyebrow:'The collection',home_video_title:'Natural Gems of Ceylon',home_video_2_enabled:'false',home_video_2_order:'2',home_video_2_size:'standard',home_video_2_eyebrow:'From the workshop',home_video_2_title:'Gemstone craftsmanship',home_promo_video_2_url:'',home_video_3_enabled:'false',home_video_3_order:'3',home_video_3_size:'standard',home_video_3_eyebrow:'Stories from Ceylon',home_video_3_title:'A closer look at our gems',home_promo_video_3_url:''});
   const state={client:null,user:null,products:[],categories:[],articles:[],inquiries:[],settings:{},privateSettings:[],view:'overview',editing:null,editingCategory:null,toastTimer:null,sitemapText:''};
-  const viewTitles={overview:'Overview',catalog:'Catalog',categories:'Categories',articles:'Insights',inquiries:'Inquiries',whatsapp:'WhatsApp',media:'Media library',settings:'Site settings',seo:'SEO Dashboard'};
+  const viewTitles={overview:'Overview',catalog:'Catalog',categories:'Categories',articles:'Insights',inquiries:'Inquiries',whatsapp:'WhatsApp',media:'Media library',settings:'Site settings',seo:'SEO Dashboard',hero:'Hero Settings'};
 
   function notify(message,type='success'){
     const toast=$('#toast');toast.textContent=message;toast.className=`toast show${type==='error'?' error':''}`;
@@ -85,7 +85,7 @@
     if(errors.length)notify(`Some admin data could not be refreshed. ${errors.join(' · ')}`,'error');
     return errors.length===0;
   }
-  function renderAll(){renderOverview();renderProducts();renderCategories();renderArticles();renderInquiries();populateSettings()}
+  function renderAll(){renderOverview();renderProducts();renderCategories();renderArticles();renderInquiries();populateSettings();populateHeroSettings()}
   function renderOverview(){
     $('#statProducts').textContent=state.products.filter(item=>item.status==='published').length;
     $('#statArticles').textContent=state.articles.filter(item=>item.status==='published').length;
@@ -197,6 +197,51 @@
     updateSeoPreviews();updateRobotsPreview();updateAdsTxtPreview();
   }
 
+
+  const heroOrbitDefaults={speed:16,cards:[
+    {name:'Blue Sapphire',image:'',link:'collection.html?section=gem&category=Blue%20Sapphire',show:true,order:1,color:'#0b3dff'},
+    {name:'Ruby',image:'',link:'collection.html?section=gem&category=Ruby',show:true,order:2,color:'#c4002e'},
+    {name:'Padparadscha Sapphire',image:'',link:'collection.html?section=gem&category=Padparadscha',show:true,order:3,color:'#ff7a3d'},
+    {name:'Rings',image:'',link:'collection.html?section=jewellery&category=Rings',show:true,order:4,color:'#b8860b'},
+    {name:'Pendant',image:'',link:'collection.html?section=jewellery&category=Pendants',show:true,order:5,color:'#7b2ff7'},
+    {name:'Necklaces',image:'',link:'collection.html?section=jewellery&category=Necklaces',show:true,order:6,color:'#d4af37'},
+    {name:'Watch',image:'',link:'collection.html?section=watch',show:true,order:7,color:'#123a5c'},
+    {name:'Innovative Designs',image:'',link:'collection.html?section=jewellery',show:true,order:8,color:'#00a8a8'}]};
+  function heroOrbitValue(){
+    try{const saved=JSON.parse(state.settings.hero_orbit_settings||'{}');
+      if(saved&&Array.isArray(saved.cards))return{speed:Math.max(4,Math.min(40,Number(saved.speed)||16)),cards:heroOrbitDefaults.cards.map((fallback,index)=>({...fallback,...(saved.cards[index]||{})}))};
+    }catch{}
+    return structuredClone(heroOrbitDefaults);
+  }
+  function populateHeroSettings(){
+    const form=$('#heroSettingsForm');if(!form)return;
+    const value=heroOrbitValue(),speed=$('#heroOrbitSpeed');
+    speed.value=value.speed;$('#heroOrbitSpeedOutput').textContent=String(value.speed);
+    $('#heroCardsEditor').innerHTML=value.cards.map((card,index)=>`
+      <fieldset data-hero-card="${index}"><legend>Card ${index+1}: ${escapeHTML(card.name)}</legend>
+        <label>Card name<input data-hero-field="name" value="${escapeHTML(card.name)}"></label>
+        <label>Link<input data-hero-field="link" value="${escapeHTML(card.link)}" placeholder="collection.html?..."></label>
+        <label>Image URL<input id="heroCardImage${index}" data-hero-field="image" type="url" value="${escapeHTML(card.image||'')}" placeholder="https://…"></label>
+        <label>Upload card image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-inline="hero" data-url-field="heroCardImage${index}" data-feedback-id="heroCardUpload${index}"><div class="upload-feedback" id="heroCardUpload${index}" role="status" aria-live="polite" hidden></div></label>
+        <img class="setting-image-preview" id="heroCardPreview${index}" ${card.image?`src="${escapeHTML(card.image)}"`:''} alt="" ${card.image?'':'hidden'}>
+        <label>Order<input data-hero-field="order" type="number" min="1" max="8" value="${Number(card.order)||index+1}"></label>
+        <label class="check-row"><input data-hero-field="show" type="checkbox" ${card.show!==false&&String(card.show)!=='false'?'checked':''}> Show card</label>
+      </fieldset>`).join('');
+  }
+  async function saveHeroSettings(event){
+    event.preventDefault();
+    const cards=$$('[data-hero-card]').map((node,index)=>{
+      const get=field=>node.querySelector(`[data-hero-field="${field}"]`);
+      return{name:get('name').value.trim()||heroOrbitDefaults.cards[index].name,image:get('image').value.trim(),link:get('link').value.trim()||'collection.html',show:get('show').checked,order:Number(get('order').value)||index+1,color:heroOrbitDefaults.cards[index].color};
+    });
+    const value=JSON.stringify({speed:Number($('#heroOrbitSpeed').value)||16,cards});
+    const {error}=await state.client.from('site_settings').upsert({setting_key:'hero_orbit_settings',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+    if(error)throw error;
+    state.settings.hero_orbit_settings=value;announceStorefrontChange();
+    $('#heroSettingsNotice').textContent='Hero Settings saved. Refresh the home page to see changes.';
+    notify('Hero Settings saved.');
+  }
+
   function openEditor(kind,row=null){
     state.editing={kind,id:row?.id||null};
     $('#editorEyebrow').textContent=kind==='product'?'Catalog item':'Journal article';
@@ -258,6 +303,13 @@
       <label class="full">Image URL<input name="image_url" id="productImageUrl" type="url" value="${value('image_url')}" placeholder="https://…" data-product-image-url></label>
       <img class="setting-image-preview product-image-preview full" id="productImagePreview" ${imageURL?`src="${escapeHTML(imageURL)}"`:''} alt="${value('name','Product image preview')}" loading="lazy" decoding="async" ${imageURL?'':'hidden'}>
       <label class="full">Upload product image<input name="product_file" id="productFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-inline="product" data-url-field="productImageUrl" data-preview-id="productImagePreview" data-feedback-id="editorUploadPreview"><div class="upload-feedback" id="editorUploadPreview" role="status" aria-live="polite" hidden></div></label>
+      <label class="full">Product image 2 URL<input name="image_url_2" id="productImageUrl2" type="url" value="${escapeHTML(row?.specs?._gallery_images?.[0]||'')}" placeholder="https://…"></label>
+      <img class="setting-image-preview product-image-preview full" id="productImagePreview2" ${safePreviewURL(row?.specs?._gallery_images?.[0])?`src="${escapeHTML(row.specs._gallery_images[0])}"`:''} alt="Product image 2 preview" ${safePreviewURL(row?.specs?._gallery_images?.[0])?'':'hidden'}>
+      <label class="full">Upload product image 2<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-inline="product" data-url-field="productImageUrl2" data-feedback-id="editorUploadPreview2"><div class="upload-feedback" id="editorUploadPreview2" role="status" aria-live="polite" hidden></div></label>
+      <label class="full">Product image 3 URL<input name="image_url_3" id="productImageUrl3" type="url" value="${escapeHTML(row?.specs?._gallery_images?.[1]||'')}" placeholder="https://…"></label>
+      <img class="setting-image-preview product-image-preview full" id="productImagePreview3" ${safePreviewURL(row?.specs?._gallery_images?.[1])?`src="${escapeHTML(row.specs._gallery_images[1])}"`:''} alt="Product image 3 preview" ${safePreviewURL(row?.specs?._gallery_images?.[1])?'':'hidden'}>
+      <label class="full">Upload product image 3<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-inline="product" data-url-field="productImageUrl3" data-feedback-id="editorUploadPreview3"><div class="upload-feedback" id="editorUploadPreview3" role="status" aria-live="polite" hidden></div></label>
+      <span class="field-help full">Upload up to 3 product images total. Image 1 is the main image; images 2 and 3 show as small thumbnails below it.</span>
       <label>Storefront status<select name="status"><option value="draft" ${value('status','published')==='draft'?'selected':''}>Draft</option><option value="published" ${value('status','published')==='published'?'selected':''}>Published</option><option value="archived" ${value('status')==='archived'?'selected':''}>Archived</option></select><span class="field-help">Published products appear on the customer storefront.</span></label>
       <label>Display order<input name="sort_order" type="number" value="${value('sort_order','0')}"></label>
       <label class="check-row"><input name="featured" type="checkbox" ${!row||row.featured?'checked':''}> Feature this item</label><span class="field-help">New products are featured automatically and appear in New Arrivals when published.</span>
@@ -366,7 +418,7 @@
     const record=kind==='product'?{
       product_type:fd.get('product_type'),category:fd.get('category').trim(),name:fd.get('name').trim(),slug:slugify(fd.get('slug')||fd.get('name')),
       description:fd.get('description').trim(),seo_title:fd.get('seo_title').trim(),seo_description:fd.get('seo_description').trim(),image_url:fd.get('image_url')||null,status:fd.get('status'),featured:fd.has('featured'),
-      sort_order:Number(fd.get('sort_order')||0),specs:readSpecifications(form),visual:currentProduct?.visual||defaultVisual,updated_at:new Date().toISOString()
+      sort_order:Number(fd.get('sort_order')||0),specs:{...readSpecifications(form),_gallery_images:[fd.get('image_url_2'),fd.get('image_url_3')].map(value=>String(value||'').trim()).filter(Boolean)},visual:currentProduct?.visual||defaultVisual,updated_at:new Date().toISOString()
     }:{title:fd.get('title').trim(),slug:slugify(fd.get('slug')||fd.get('title')),category:fd.get('category').trim()||'Insight',excerpt:fd.get('excerpt').trim(),content:fd.get('content').trim(),cover_image:fd.get('cover_image')||null,status:fd.get('status'),updated_at:new Date().toISOString()};
     if(!record.slug)throw new Error('Enter a name that can be used to create a URL slug.');
     const table=kind==='product'?'products':'articles';
@@ -560,10 +612,13 @@
         $('.specification-list').innerHTML=specificationRows({},event.target.value);
       }
     });
-    $('#editorFields').addEventListener('input',event=>{if(event.target.matches('[data-product-image-url]'))updateProductImagePreview(event.target.value)});
+    $('#editorFields').addEventListener('input',event=>{if(event.target.matches('[data-product-image-url]'))updateProductImagePreview(event.target.value);if(['productImageUrl2','productImageUrl3'].includes(event.target.id)){const preview=document.getElementById(event.target.id.replace('Url','Preview'));if(preview){preview.hidden=!event.target.value;if(event.target.value)preview.src=event.target.value}}});
     $('#closeDialog').addEventListener('click',()=>$('#editorDialog').close());$('#cancelDialog').addEventListener('click',()=>$('#editorDialog').close());
     $('#categoryForm').addEventListener('submit',event=>saveCategory(event).catch(error=>notify(error.message||'Could not save category.','error')));
     $('#closeCategoryDialog').addEventListener('click',()=>$('#categoryDialog').close());$('#cancelCategoryDialog').addEventListener('click',()=>$('#categoryDialog').close());
+    $('#heroSettingsForm')?.addEventListener('submit',event=>saveHeroSettings(event).catch(error=>notify(error.message,'error')));
+    $('#heroSettingsForm')?.addEventListener('change',event=>{if(event.target.matches('[data-upload-inline]'))handleInlineUpload(event.target)});
+    $('#heroSettingsForm')?.addEventListener('input',event=>{if(event.target.id==='heroOrbitSpeed')$('#heroOrbitSpeedOutput').textContent=event.target.value;if(event.target.id?.startsWith('heroCardImage')){const preview=document.getElementById(event.target.id.replace('Image','Preview'));if(preview){preview.hidden=!event.target.value;if(event.target.value)preview.src=event.target.value}}});
     $('#settingsForm').addEventListener('submit',event=>saveSettings(event).catch(error=>notify(error.message,'error')));
     $('#whatsappForm').addEventListener('submit',event=>saveSettings(event).catch(error=>notify(error.message,'error')));
     $('#settingsForm').addEventListener('click',event=>{

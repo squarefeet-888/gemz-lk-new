@@ -87,13 +87,28 @@ function launchWhatsAppChat(url){
   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.position='fixed';link.style.left='-9999px';document.body.append(link);link.click();link.remove();
 }
 function whatsAppReadyMarkup(url){return `WhatsApp is ready with your enquiry. Tap Send in WhatsApp to deliver it. If it did not open, <a href="${htmlEscape(url)}" target="_blank" rel="noopener noreferrer">open the prepared message here</a>.`}
+function productImages(product){
+  const extra=product?.specs?._gallery_images||product?.specs?.gallery_images||product?.images||[];
+  return [...new Set([product?.image_url,...(Array.isArray(extra)?extra:[])].map(publicMediaURL).filter(Boolean))].slice(0,3);
+}
+function productThumbsHTML(images,name='Product'){
+  if(!images||images.length<2)return '';
+  return `<div class="product-thumbs" aria-label="Product images">${images.map((src,index)=>`<button type="button" class="product-thumb${index===0?' active':''}" data-product-thumb="${htmlEscape(src)}" aria-label="Show product image ${index+1}"><img src="${htmlEscape(src)}" alt="${htmlEscape(name)} image ${index+1}" loading="lazy"></button>`).join('')}</div>`;
+}
+function initProductThumbs(root=document){
+  root.querySelectorAll('[data-product-thumb]').forEach(button=>button.onclick=()=>{
+    const gallery=button.closest('.product-gallery')||document,main=gallery.querySelector('#productMainImage,.viewer img,.jewellery-product-visual img');
+    if(main)main.src=button.dataset.productThumb;
+    gallery.querySelectorAll('[data-product-thumb]').forEach(item=>item.classList.toggle('active',item===button));
+  });
+}
 function productFromRow(row){
   const specs=row.specs||{},visual=row.visual||{};
   const validColors=(items,fallback)=>Array.isArray(items)&&items.length===fallback.length&&items.every(item=>/^#[0-9a-f]{3,8}$/i.test(item))?items:fallback;
   const colors=validColors(visual.colors,['#fff3a8','#f2b705','#a86a00']);
   const background=validColors(visual.background,['#3a2a08','#8a5a12']);
   return { ...specs, specs, slug:row.slug, name:row.name, type:row.product_type, category:row.category||'',
-    text:row.description||'', description:row.description||'', image_url:publicMediaURL(row.image_url),
+    text:row.description||'', description:row.description||'', image_url:publicMediaURL(row.image_url),images:productImages({image_url:row.image_url,specs}),
     seo_title:row.seo_title||'',seo_description:row.seo_description||'',status:row.status, featured:row.featured, sort_order:row.sort_order,created_at:row.created_at||'',
     c:colors,bg:background,visual:{colors,background} };
 }
@@ -310,7 +325,7 @@ function layout(active){
     <div><h4>${label('footer_explore_title','Explore')}</h4><a href="index.html">${navHome}</a><a href="collection.html">${footerCollection}</a><a href="about.html">${footerAbout}</a><a href="insights.html">${navInsights}</a></div>
     <div><h4>${label('footer_account_title','Account')}</h4><a href="cart.html">Inquiry Cart</a><a href="login.html">${navAccount}</a><a href="contact.html">${navContact}</a></div>
     <div><h4>${label('footer_contact_title','Contact')}</h4><a href="mailto:${email}">${email}</a><a href="tel:${phone.replace(/[^+\d]/g,'')}">${phone}</a><a href="contact.html">${address}</a></div>
-  </div><div class="foot-bot"><span>© ${new Date().getFullYear()} · ${label('footer_copyright','All rights reserved.')}</span><span>${label('footer_motto','Natural · Authentic · Ceylon')}</span></div></div></footer>`;
+  </div><div class="foot-bot"><span>© ${new Date().getFullYear()} Gemz AI Studio. All rights reserved.</span><span>${label('footer_motto','Natural · Authentic · Ceylon')}</span></div></div></footer>`;
   let quickNav=document.getElementById('mobile-bottom-nav');
   if(!quickNav){quickNav=document.createElement('nav');quickNav.className='mobile-bottom-nav';quickNav.id='mobile-bottom-nav';quickNav.setAttribute('aria-label','Quick navigation');document.body.append(quickNav)}
   quickNav.innerHTML=`<a href="index.html"><span aria-hidden="true">⌂</span>${navHome}</a><a href="collection.html?section=gem"><span aria-hidden="true">◇</span>${navGems}</a><a href="collection.html?section=jewellery"><span aria-hidden="true">✧</span>${navJewellery}</a><a href="cart.html"><span aria-hidden="true">▱</span>Inquiry</a>`;
@@ -683,6 +698,49 @@ function initLazyVideos(){
     window.setTimeout(()=>videos.forEach(video=>{if(video.querySelector('source')?.dataset.src)loadLazyVideo(video)}),1200);
   }
 }
+
+const HERO_ORBIT_DEFAULTS={speed:16,cards:[
+ {name:'Blue Sapphire',image:'',link:'collection.html?section=gem&category=Blue%20Sapphire',show:true,order:1,color:'#0b3dff'},
+ {name:'Ruby',image:'',link:'collection.html?section=gem&category=Ruby',show:true,order:2,color:'#c4002e'},
+ {name:'Padparadscha Sapphire',image:'',link:'collection.html?section=gem&category=Padparadscha',show:true,order:3,color:'#ff7a3d'},
+ {name:'Rings',image:'',link:'collection.html?section=jewellery&category=Rings',show:true,order:4,color:'#b8860b'},
+ {name:'Pendant',image:'',link:'collection.html?section=jewellery&category=Pendants',show:true,order:5,color:'#7b2ff7'},
+ {name:'Necklaces',image:'',link:'collection.html?section=jewellery&category=Necklaces',show:true,order:6,color:'#d4af37'},
+ {name:'Watch',image:'',link:'collection.html?section=watch',show:true,order:7,color:'#123a5c'},
+ {name:'Innovative Designs',image:'',link:'collection.html?section=jewellery',show:true,order:8,color:'#00a8a8'}]};
+function heroOrbitSettings(){
+  try{const saved=JSON.parse(SITE_SETTINGS.hero_orbit_settings||'{}');
+    if(saved&&Array.isArray(saved.cards))return{speed:Math.max(4,Math.min(60,Number(saved.speed)||16)),cards:HERO_ORBIT_DEFAULTS.cards.map((fallback,index)=>({...fallback,...(saved.cards[index]||{})}))};
+  }catch{}
+  return HERO_ORBIT_DEFAULTS;
+}
+function initHeroOrbit(){
+  const hero=document.querySelector('.hero-orbit'),holder=document.getElementById('heroOrbitCards');
+  if(!hero||!holder)return;
+  const settings=heroOrbitSettings(),cards=settings.cards.filter(card=>card.show!==false&&String(card.show)!=='false').sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
+  holder.innerHTML=cards.map(card=>`<a class="hero-orbit-card" href="${htmlEscape(card.link||'collection.html')}" style="--card-color:${htmlEscape(card.color||'#7a1f2b')}">${card.image?`<img src="${htmlEscape(publicMediaURL(card.image))}" alt="">`:'<i></i>'}<b>${htmlEscape(card.name)}</b></a>`).join('');
+  const nodes=[...holder.children];let pause=false,angle=0,last=performance.now();
+  hero.onmouseenter=()=>pause=true;hero.onmouseleave=()=>pause=false;
+  hero.addEventListener('touchstart',()=>pause=true,{passive:true});hero.addEventListener('touchend',()=>setTimeout(()=>pause=false,1200),{passive:true});
+  if(hero.dataset.orbitReady){hero.dataset.orbitSpeed=String(settings.speed);return}
+  hero.dataset.orbitReady='true';hero.dataset.orbitSpeed=String(settings.speed);
+  const frame=now=>{
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!pause&&!document.hidden)angle+=dt*(Number(hero.dataset.orbitSpeed)||16)/100;
+    const W=hero.clientWidth,H=hero.clientHeight,cx=W/2,cy=H*.54,rx=Math.min(W*.38,560),ry=Math.min(H*.20,175);
+    [...holder.children].forEach((node,index,count)=>{
+      const a=angle+index*(Math.PI*2/Math.max(1,count.length)),front=(Math.sin(a)+1)/2,scale=.52+front*.48;
+      node.style.left=(cx+Math.cos(a)*rx)+'px';node.style.top=(cy+Math.sin(a)*ry)+'px';
+      node.style.zIndex=String(10+Math.round(front*40));node.style.opacity=String(.58+front*.42);
+      node.style.transform=`translate(-50%,-50%) scale(${scale})`;
+    });
+    const fade=Math.max(0,1-scrollY/(innerHeight*.85));
+    hero.style.opacity=String(fade);hero.style.pointerEvents=fade<.08?'none':'auto';
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 function initFX(){
   const header=document.getElementById('hdr'),hero=document.querySelector('.hero');
   if(header&&hero&&!header.dataset.themeReady){
@@ -696,7 +754,7 @@ function initFX(){
     };
     update();window.addEventListener('scroll',update,{passive:true});
   }
-  initTilt();initViewer();initImageZoom();initLazyVideos();
+  initTilt();initViewer();initImageZoom();initLazyVideos();initHeroOrbit();
 }
 function onPageRefresh(callback){
   window.GEMZ_PAGE_REFRESH=callback;
