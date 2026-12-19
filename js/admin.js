@@ -247,7 +247,7 @@
     $('#editorEyebrow').textContent=kind==='product'?'Catalog item':'Journal article';
     $('#editorTitle').textContent=row?`Edit ${kind}`:`Add ${kind}`;
     $('#editorFields').innerHTML=kind==='product'?productFields(row):articleFields(row);
-    $('#editorDialog').showModal();
+    const dialog=$('#editorDialog');if(dialog.open)dialog.close();dialog.showModal();
   }
   function openCategoryEditor(category=null){
     state.editingCategory=category?.id||null;
@@ -257,7 +257,7 @@
     form.elements.name.value=category?.name||'';
     form.elements.sort_order.value=category?.sort_order??0;
     $('#categoryDialogTitle').textContent=category?'Edit category':'Add category';
-    $('#categoryDialog').showModal();
+    const dialog=$('#categoryDialog');if(dialog.open)dialog.close();dialog.showModal();
   }
   function formatSpecLabel(value){
     const aliases={treat:'Treatment',colour:'Colour',codeNo:'Code No',code_no:'Code No',setting_type:'Setting type',final_finishing:'Final finishing',diamond_colour:'Diamond Colour',clarity_grade:'Clarity Grade'};
@@ -595,7 +595,7 @@
     $('#addProduct').addEventListener('click',()=>openEditor('product'));
     $('#addCategory').addEventListener('click',()=>openCategoryEditor());
     $('#addArticle').addEventListener('click',()=>openEditor('article'));
-    $('#productsTable').addEventListener('click',event=>{const edit=event.target.closest('[data-edit-product]'),remove=event.target.closest('[data-delete-product]');if(edit)openEditor('product',state.products.find(item=>String(item.id)===edit.dataset.editProduct));if(remove)deleteRow('products',remove.dataset.deleteProduct,'product')});
+    document.addEventListener('click',event=>{const edit=event.target.closest?.('[data-edit-product]');if(edit&&!event.defaultPrevented){event.preventDefault();openEditor('product',state.products.find(item=>String(item.id)===edit.dataset.editProduct))}});$('#productsTable').addEventListener('click',event=>{const edit=event.target.closest('[data-edit-product]'),remove=event.target.closest('[data-delete-product]');if(edit)openEditor('product',state.products.find(item=>String(item.id)===edit.dataset.editProduct));if(remove)deleteRow('products',remove.dataset.deleteProduct,'product')});
     $('#categoriesTable').addEventListener('click',event=>{const edit=event.target.closest('[data-edit-category]'),remove=event.target.closest('[data-delete-category]');if(edit)openCategoryEditor(state.categories.find(item=>String(item.id)===edit.dataset.editCategory));if(remove)deleteCategory(remove.dataset.deleteCategory)});
     $('#articlesTable').addEventListener('click',event=>{const edit=event.target.closest('[data-edit-article]'),remove=event.target.closest('[data-delete-article]');if(edit)openEditor('article',state.articles.find(item=>String(item.id)===edit.dataset.editArticle));if(remove)deleteRow('articles',remove.dataset.deleteArticle,'article')});
     $('#inquiriesTable').addEventListener('change',event=>{const field=event.target.closest('[data-inquiry-status]');if(field)updateInquiryStatus(field.dataset.inquiryStatus,field.value)});
