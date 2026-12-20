@@ -140,7 +140,7 @@ video[data-lazy-video]:not(.media-ready){opacity:0;transition:opacity .3s ease}.
 .arrivals-carousel{margin:42px auto 0}
 .jewellery-showcase{background:#fff;overflow:hidden}
 .jewellery-card{display:block;background:var(--white);color:var(--ink);border-radius:var(--r);padding:16px;border:1px solid var(--line);transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
-.jewellery-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.jewellery-card:hover{transform:translateY(-6px);box-shadow:0 0 0 2px #ffd700,var(--shadow);border-color:#ffd700;outline:2px solid #ffd700;outline-offset:-2px}
 .jewellery-art{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:#fff}
 .jewellery-art svg{width:78%;filter:drop-shadow(0 12px 14px rgba(12,14,19,.12));transition:transform .7s var(--ease)}
 .jewellery-art img{width:100%;height:100%;object-fit:cover;transition:transform .22s var(--ease)}
