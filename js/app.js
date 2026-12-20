@@ -1032,3 +1032,4 @@ document.addEventListener('error',event=>{
   image.style.display='none';
   image.parentElement?.setAttribute('data-image-error','true');
 },true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('img'))e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target.closest('img'))e.preventDefault()});
