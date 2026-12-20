@@ -297,8 +297,8 @@ function layout(active){
   const announcementMarkup=announcementMessages.map(message=>`<span>${htmlEscape(message)}</span>`).join('');
   const announce=announcementMessages.map(htmlEscape).join(' · ');
   const configuredCollection=String(SITE_SETTINGS.nav_collection||'Gemstones').trim();
-  const navCollection=htmlEscape(/^our gemstones$/i.test(configuredCollection)?'Gemstones':configuredCollection);
-  const navHome=label('nav_home','Home'),footerCollection=label('nav_collection','Our Gemstones'),footerAbout=label('nav_about','About us'),navGems=label('nav_gemstones','GEM'),navJewellery=label('nav_jewellery','JEWELLERY'),navAllJewellery=label('nav_all_jewellery','All Jewellery'),navWatches=label('nav_watches','WATCH'),navAbout=label('nav_about','About Us'),navInsights=label('nav_insights','Insights'),navContact=label('nav_contact','Contact Us'),navAccount=label('nav_account','Account');
+  const navCollection='GEMSTONES';
+  const navHome='HOME',footerCollection=label('nav_collection','Our Gemstones'),footerAbout=label('nav_about','About us'),navGems='GEMSTONES',navJewellery='JEWELLERY',navAllJewellery=label('nav_all_jewellery','All Jewellery'),navWatches='WATCH',navAbout=label('nav_about','About Us'),navInsights=label('nav_insights','Insights'),navContact=label('nav_contact','Contact Us'),navAccount=label('nav_account','Account');
   const gemNavLinks=GEM_CATEGORIES.map(category=>`<a href="${categoryBrowseURL('gem',category.label)}">${htmlEscape(category.label)}</a>`).join('');
   const jewelleryNavLinks=JEWELLERY_CATEGORIES.map(category=>`<a href="${jewelleryCategoryURL(category)}">${htmlEscape(category)}</a>`).join('');
   const socialProfiles=[['seo_social_facebook','Facebook','facebook'],['seo_social_instagram','Instagram','instagram'],['seo_social_x','X','x'],['seo_social_youtube','YouTube','youtube'],['seo_social_linkedin','LinkedIn','linkedin'],['seo_social_pinterest','Pinterest','pinterest'],['seo_social_tiktok','TikTok','tiktok']];
