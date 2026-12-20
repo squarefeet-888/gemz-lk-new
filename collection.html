@@ -66,6 +66,7 @@ window.GEMZ_READY.then(()=>{
   }
   function render(f='all'){
     currentFilter=f;
+    document.querySelector('[data-setting="collection_title"]').textContent=section==='jewellery'?'Jewellery':section==='watch'?'Watches':'Gemstones';
     let list=[];
     if(section==='gem'){
       const category=GEM_CATEGORIES.find(c=>c.label===f);
