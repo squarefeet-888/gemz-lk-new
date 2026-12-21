@@ -425,7 +425,7 @@
       sort_order:Number(fd.get('sort_order')||0),specs:{...readSpecifications(form),_gallery_images:[fd.get('image_url_2'),fd.get('image_url_3')].map(value=>String(value||'').trim()).filter(Boolean)},visual:currentProduct?.visual||defaultVisual,updated_at:new Date().toISOString()
     }:{title:fd.get('title').trim(),slug:slugify(fd.get('slug')||fd.get('title')),category:fd.get('category').trim()||'Insight',excerpt:fd.get('excerpt').trim(),content:fd.get('content').trim(),cover_image:fd.get('cover_image')||null,status:fd.get('status'),updated_at:new Date().toISOString()};
     if(!record.slug)throw new Error('Enter a name that can be used to create a URL slug.');
-    if(kind==='product'&&state.products.some(item=>item.id!==state.editing.id&&item.slug===record.slug)){const code=slugify(record.specs?.['Code No']||'');record.slug=code?`${record.slug}-${code}`:`${record.slug}-${Date.now().toString(36)}`}
+    if(kind==='product'){const taken=new Set(state.products.filter(item=>item.id!==state.editing.id).map(item=>item.slug));if(taken.has(record.slug)){const code=slugify(record.specs?.codeNo||record.specs?.['Code No']||record.specs?.code_no||'');const baseSlug=code?`${record.slug}-${code}`:`${record.slug}-${Date.now().toString(36)}`;let candidate=baseSlug,n=2;while(taken.has(candidate)){candidate=`${baseSlug}-${n++}`}record.slug=candidate}}
     const table=kind==='product'?'products':'articles';
     const query=state.editing.id?state.client.from(table).update(record).eq('id',state.editing.id):state.client.from(table).insert(record);
     const {error}=await query;
@@ -594,6 +594,7 @@
     $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
     $('#refreshButton').addEventListener('click',()=>loadAll().then(()=>state.view==='media'?loadMedia():null));
     $('#signout').addEventListener('click',async()=>{await state.client.auth.signOut();showGate('login')});
+    $('#resetForm').addEventListener('submit',async event=>{event.preventDefault();const fd=new FormData(event.currentTarget);if(fd.get('password')!==fd.get('password2')){$('#resetNotice').textContent='Passwords do not match.';return}$('#resetNotice').textContent='Saving…';const {data,error}=await state.client.auth.updateUser({password:fd.get('password')});if(error){$('#resetNotice').textContent=error.message;return}history.replaceState(null,'',location.pathname);$('#resetNotice').textContent='Password saved ✓';await authorize(data.user)});
     $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();const fd=new FormData(event.currentTarget);$('#loginNotice').textContent='Signing in…';$('#loginNotice').classList.remove('success');const {data,error}=await state.client.auth.signInWithPassword({email:fd.get('email'),password:fd.get('password')});if(error){$('#loginNotice').textContent=error.message;return}await authorize(data.user)});
     $('#productSearch').addEventListener('input',renderProducts);$('#productTypeFilter').addEventListener('change',renderProducts);
     $('#inquiryFilter').addEventListener('change',renderInquiries);
@@ -666,10 +667,10 @@
     if(!state.client){showGate('setup');return}
     const {data,error}=await state.client.auth.getSession();
     if(error){showGate('login',error.message);return}
-    if(data.session)await authorize(data.session.user);else showGate('login');
+    const recovery=new URLSearchParams(location.hash.slice(1)).get('type')==='recovery';if(recovery&&data.session){showGate('login');$('#loginForm').hidden=true;$('#resetForm').hidden=false}else if(data.session)await authorize(data.session.user);else showGate('login');
     state.client.auth.onAuthStateChange((event,session)=>{
       if(event==='SIGNED_OUT'){showGate('login');return}
-      if(session&&event==='SIGNED_IN')setTimeout(()=>authorize(session.user),0);
+      if(event==='PASSWORD_RECOVERY'&&session){showGate('login');$('#loginForm').hidden=true;$('#resetForm').hidden=false;return}if(session&&event==='SIGNED_IN'&&new URLSearchParams(location.hash.slice(1)).get('type')!=='recovery')setTimeout(()=>authorize(session.user),0);
     });
   }
   init();
