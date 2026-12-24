@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Our Gemstones — Gemz.lk</title>
+<title>Gemstones, Jewellery & Watches | Gemz.lk</title>
+<meta name="description" content="Fine Ceylon gemstones, luxury jewellery and watches from GEMZ, Sri Lanka. Blue sapphires, rubies, padparadscha and diamonds. Prices on request.">
 <link rel="icon" type="image/svg+xml" href="assets/gemz-favicon.svg?v=brand-1">
 <link rel="preload" as="image" href="assets/gemz-logo-light.png?v=brand-1" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +68,7 @@ window.GEMZ_READY.then(()=>{
   function render(f='all'){
     currentFilter=f;
     document.querySelector('[data-setting="collection_title"]').textContent=section==='jewellery'?'Jewellery':section==='watch'?'Watches':'Gemstones';
+    document.title=section==='jewellery'?'Jewellery | Gemz.lk':section==='watch'?'Watches | Gemz.lk':'Gemstones | Gemz.lk';
     let list=[];
     if(section==='gem'){
       const category=GEM_CATEGORIES.find(c=>c.label===f);
