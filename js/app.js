@@ -326,7 +326,7 @@ function layout(active){
     <div><h4>${label('footer_explore_title','Explore')}</h4><a href="index.html">${navHome}</a><a href="collection.html">${footerCollection}</a><a href="about.html">${footerAbout}</a><a href="insights.html">${navInsights}</a><a href="https://aistudio.gemz.lk" target="_blank" rel="noopener">GEMZ Ai Studio</a></div>
     <div><h4>${label('footer_account_title','Account')}</h4><a href="cart.html">Inquiry Cart</a><a href="login.html">${navAccount}</a><a href="contact.html">${navContact}</a></div>
     <div><h4>${label('footer_contact_title','Contact')}</h4><a href="mailto:${email}">${email}</a><a href="tel:${phone.replace(/[^+\d]/g,'')}">${phone}</a><a href="contact.html">${address}</a></div>
-  </div><div class="foot-bot"><span>© ${new Date().getFullYear()} Gemz AI Studio. All rights reserved.</span><span>${label('footer_motto','Natural · Authentic · Ceylon')}</span></div></div></footer>`;
+  </div><div class="foot-bot"><span>© ${new Date().getFullYear()} GEMZ — Wasantha Chandrakumara Gunadasa. All rights reserved.</span><span>${label('footer_motto','Natural · Authentic · Ceylon')}</span></div></div></footer>`;
   let quickNav=document.getElementById('mobile-bottom-nav');
   if(!quickNav){quickNav=document.createElement('nav');quickNav.className='mobile-bottom-nav';quickNav.id='mobile-bottom-nav';quickNav.setAttribute('aria-label','Quick navigation');document.body.append(quickNav)}
   quickNav.innerHTML=`<a href="index.html"><span aria-hidden="true">⌂</span>${navHome}</a><a href="collection.html?section=gem"><span aria-hidden="true">◇</span>${navGems}</a><a href="collection.html?section=jewellery"><span aria-hidden="true">✧</span>${navJewellery}</a><a href="cart.html"><span aria-hidden="true">▱</span>Inquiry</a>`;
