@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gemz.lk/sitemap.xml
+Sitemap: https://www.gemz.lk/sitemap.xml
