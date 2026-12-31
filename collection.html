@@ -9,9 +9,141 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="css/style.css?v=style-15"><script>document.documentElement.classList.add('js')</script>
-<style id="gemz-black-flash">html,body{background:#000}</style></head><body>
+<style id="gemz-black-flash">html,body{background:#000}</style>
+<style id="gemstones-film-hero">
+/* Gemstones cinematic film hero (2026-12-31) — Gemstones section only.
+   Jewellery / Watch keep the normal page hero. No scroll bars, no running bars. */
+html{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+html.gf-gem .page-hero{display:none}
+html:not(.gf-gem) .gf-track{display:none}
+.gf-track{position:relative;height:410vh;background:#050505}
+@media(max-width:720px){.gf-track{height:395vh}}
+.gf-stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#0a1626;cursor:pointer}
+.gf-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;will-change:transform}
+.gf-shade-top{position:absolute;inset:0 0 auto 0;height:150px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}
+.gf-shade-bottom{position:absolute;inset:auto 0 0 0;height:46%;z-index:2;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,.18) 55%,transparent)}
+.gf-shadow{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 42%,rgba(0,0,0,.25),rgba(0,0,0,.92) 78%),linear-gradient(to top,#000,transparent 55%)}
+/* Cloudy smoky shadow AROUND the sapphire; mask clears the middle so the stone stays sharp, never blurry. */
+.gf-smoke{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 34% 42% at 46% 46%,transparent 55%,#000 88%);
+          mask-image:radial-gradient(ellipse 34% 42% at 46% 46%,transparent 55%,#000 88%)}
+.gf-smoke .halo{position:absolute;left:44%;top:44%;width:96vmin;height:96vmin;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(2,6,18,0) 26%,rgba(2,6,18,.55) 52%,rgba(2,6,18,.82) 74%,rgba(0,0,0,.94) 100%);filter:blur(6px)}
+.gf-smoke .cloud{position:absolute;border-radius:50%;filter:blur(28px);mix-blend-mode:screen;will-change:transform,opacity}
+.gf-smoke .c1{left:6%;top:16%;width:62vmin;height:34vmin;background:radial-gradient(ellipse at 40% 50%,rgba(214,228,248,.62),rgba(160,185,225,.28) 55%,transparent 72%);animation:gf-drift1 17s ease-in-out infinite alternate}
+.gf-smoke .c2{left:30%;top:52%;width:72vmin;height:36vmin;background:radial-gradient(ellipse at 55% 45%,rgba(235,242,255,.58),rgba(175,198,235,.26) 55%,transparent 72%);animation:gf-drift2 21s ease-in-out infinite alternate}
+.gf-smoke .c3{left:44%;top:6%;width:54vmin;height:30vmin;background:radial-gradient(ellipse at 50% 50%,rgba(190,210,245,.5),rgba(140,170,220,.2) 58%,transparent 74%);animation:gf-drift1 24s ease-in-out infinite alternate-reverse}
+.gf-smoke .c4{left:-4%;top:58%;width:56vmin;height:32vmin;background:radial-gradient(ellipse at 45% 50%,rgba(205,222,250,.55),rgba(150,180,230,.22) 56%,transparent 72%);animation:gf-drift2 19s ease-in-out infinite alternate-reverse}
+.gf-smoke .wisp{position:absolute;border-radius:50%;filter:blur(22px);will-change:transform}
+.gf-smoke .w1{left:14%;top:60%;width:64vmin;height:26vmin;background:radial-gradient(ellipse at 50% 50%,rgba(4,8,20,.72),rgba(4,8,20,.3) 58%,transparent 74%);animation:gf-drift2 15s ease-in-out infinite alternate}
+.gf-smoke .w2{left:38%;top:24%;width:58vmin;height:24vmin;background:radial-gradient(ellipse at 50% 50%,rgba(6,10,24,.6),rgba(6,10,24,.24) 58%,transparent 74%);animation:gf-drift1 18s ease-in-out infinite alternate-reverse}
+@keyframes gf-drift1{from{transform:translate(-4%,2%) scale(1)}to{transform:translate(7%,-4%) scale(1.14)}}
+@keyframes gf-drift2{from{transform:translate(5%,-2%) scale(1.1)}to{transform:translate(-6%,4%) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.gf-smoke .cloud,.gf-smoke .wisp{animation:none}}
+@media(max-width:720px) and (orientation:portrait){
+  .gf-smoke{-webkit-mask-image:radial-gradient(ellipse 48% 30% at 50% 36%,transparent 55%,#000 88%);
+                   mask-image:radial-gradient(ellipse 48% 30% at 50% 36%,transparent 55%,#000 88%)}
+  .gf-smoke .halo{left:50%;top:36%;width:118vmin;height:118vmin}
+  .gf-smoke .c1{top:6%}.gf-smoke .c2{top:34%}.gf-smoke .c3{top:-2%}.gf-smoke .c4{top:40%}
+  .gf-smoke .w1{top:42%}.gf-smoke .w2{top:14%}
+}
+/* Shiny glints + light sweep on the stone only. */
+.gf-shine{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;overflow:hidden}
+.gf-shine .sweep{position:absolute;inset:0;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent 38%,rgba(210,230,255,.18) 48%,rgba(255,255,255,.32) 50%,rgba(210,230,255,.18) 52%,transparent 62%);
+  background-size:250% 100%;animation:gf-sweep 5.5s ease-in-out infinite;
+  -webkit-mask-image:radial-gradient(ellipse 30% 40% at 46% 46%,#000 55%,transparent 85%);
+          mask-image:radial-gradient(ellipse 30% 40% at 46% 46%,#000 55%,transparent 85%)}
+@keyframes gf-sweep{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
+.gf-shine .glint{position:absolute;width:56px;height:56px;opacity:0;transform:translate(-50%,-50%) scale(.35);
+  background:radial-gradient(circle,#fff 0,rgba(190,220,255,.9) 18%,transparent 45%);
+  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:gf-glint 3.2s ease-in-out infinite}
+.gf-shine .g1{left:38%;top:30%;animation-delay:0s}
+.gf-shine .g2{left:57%;top:38%;animation-delay:.8s;width:44px;height:44px}
+.gf-shine .g3{left:44%;top:58%;animation-delay:1.6s}
+.gf-shine .g4{left:60%;top:62%;animation-delay:2.4s;width:38px;height:38px}
+@keyframes gf-glint{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0deg)}
+  12%{opacity:.95;transform:translate(-50%,-50%) scale(1) rotate(20deg)}
+  26%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.gf-shine .sweep{animation:none}
+  .gf-shine .glint{animation:none;opacity:.35;transform:translate(-50%,-50%) scale(.7)}}
+@media(max-width:720px) and (orientation:portrait){
+  .gf-shine{width:124%;left:-12%;right:auto;height:auto;aspect-ratio:16/9;top:36%;transform:translateY(-50%)}
+}
+.gf-chapter{position:absolute;z-index:4;left:clamp(20px,6vw,84px);bottom:17vh;max-width:min(640px,86vw);
+  opacity:0;pointer-events:none;text-shadow:0 2px 26px rgba(0,0,0,.75);color:#f5efe3}
+.gf-chapter .kicker{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:#e8cf96;margin:0 0 12px}
+.gf-chapter h2{font-family:"Cormorant Garamond",serif;font-weight:500;margin:0;line-height:1.08;font-size:clamp(38px,6.2vw,76px);color:#fff}
+.gf-chapter p.sub{margin:14px 0 0;font-size:clamp(15px,1.6vw,18px);color:#efe8d8;max-width:46ch}
+.gf-chapter.final{left:0;right:0;bottom:12vh;max-width:none;text-align:center;padding:0 20px}
+.gf-chapter.final h2{font-size:clamp(44px,8.5vw,104px);letter-spacing:.14em;text-indent:.14em;color:#e8cf96}
+@media(max-width:720px){.gf-chapter{bottom:14vh}.gf-chapter.final{bottom:12vh}}
+/* Phone portrait: whole 16:9 film visible (workshop + cutter + stone), words below. */
+@media(max-width:720px) and (orientation:portrait){
+  .gf-stage{background:#050505}
+  .gf-stage video{width:124%;left:-12%;right:auto;height:auto;aspect-ratio:16/9;top:36%;transform:translateY(-50%)}
+  .gf-chapter{bottom:17vh}.gf-chapter.final{bottom:17vh}
+}
+.gf-loading{position:absolute;z-index:5;left:0;right:0;bottom:max(6vh,88px);text-align:center;pointer-events:none;
+  font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#e8cf96;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.gf-loading[hidden]{display:none}
+/* Gemstone sections rise over the end shadow. */
+html.gf-gem #gem{position:relative;z-index:5;background:#000;margin-top:-28px;border-radius:28px 28px 0 0;
+  border-top:1px solid rgba(212,175,55,.35);box-shadow:0 -46px 110px rgba(0,0,0,.95),0 -8px 34px rgba(0,0,0,.8)}
+</style>
+<script>/* Film hero only for Gemstones (?section=gem or no section); decide before first paint, no flash. */
+(function(){var s=new URLSearchParams(location.search).get('section');
+if(s!=='jewellery'&&s!=='watch')document.documentElement.classList.add('gf-gem');})();
+</script></head><body>
 <div id="site-header"></div>
 <main>
+
+<!-- Gemstones cinematic film hero: scroll down = film forward, scroll up = reverse,
+     hero locked until the film ends, then shadow + gemstone sections rise. Tap film = play/pause. -->
+<div class="gf-track" id="gfTrack">
+  <div class="gf-stage" id="gfStage">
+    <video id="gfVideo" poster="assets/gemstones-hero-poster.jpg?v=film-1"
+           muted playsinline preload="auto" disablepictureinpicture
+           aria-label="Ceylon sapphire journey from mine to finished gem"></video>
+    <div class="gf-shade-top"></div>
+    <div class="gf-shade-bottom"></div>
+    <div class="gf-smoke" id="gfSmoke" aria-hidden="true">
+      <div class="halo"></div><div class="wisp w2"></div><div class="cloud c3"></div>
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c4"></div><div class="wisp w1"></div>
+    </div>
+    <div class="gf-shadow" id="gfShadow"></div>
+    <div class="gf-shine" id="gfShine" aria-hidden="true">
+      <div class="sweep"></div><div class="glint g1"></div><div class="glint g2"></div>
+      <div class="glint g3"></div><div class="glint g4"></div>
+    </div>
+    <div class="gf-chapter" data-start="0" data-end="0.16">
+      <p class="kicker">Ceylon &middot; Sri Lanka</p>
+      <h2>From the earth<br>of Ceylon</h2>
+      <p class="sub">Deep in the gem pits of Ceylon, the journey of a sapphire begins.</p>
+    </div>
+    <div class="gf-chapter" data-start="0.17" data-end="0.27">
+      <p class="kicker">By hand</p>
+      <h2>Washed by hand,<br>chosen by eye</h2>
+      <p class="sub">Gravel is washed and sorted the old way — patience before brilliance.</p>
+    </div>
+    <div class="gf-chapter" data-start="0.29" data-end="0.39">
+      <p class="kicker">The rough</p>
+      <h2>Rough becomes rare</h2>
+      <p class="sub">Inside the rough stone sleeps the blue the world calls Ceylon sapphire.</p>
+    </div>
+    <div class="gf-chapter" data-start="0.42" data-end="0.60">
+      <p class="kicker">The workshop</p>
+      <h2>Turning in<br>the light</h2>
+      <p class="sub">Cut by hand on the old wheel, the cushion sapphire turns and catches the light.</p>
+    </div>
+    <div class="gf-chapter final" data-start="0.76" data-end="1.01">
+      <h2>Cut to Shiny</h2>
+      <p class="sub" style="margin-left:auto;margin-right:auto">Fine Ceylon gemstones &amp; jewellery.</p>
+    </div>
+    <div class="gf-loading" id="gfLoading">Loading film… 0%</div>
+  </div>
+</div>
 <section class="page-hero"><div class="wrap"><span class="eyebrow" data-setting="collection_eyebrow">Our Collection</span><h1 data-setting="collection_title" style="font-size:clamp(2.6rem,6vw,5rem)">Gems, Jewellery &amp; Watches</h1><p data-setting="collection_description">Explore gemstones, jewellery and watches from Sri Lanka. Prices are available on request.</p></div></section>
 <section id="gem"><div class="wrap">
   <div class="collection-tabs" id="collectionTabs" role="tablist" aria-label="Product categories">
@@ -91,6 +223,7 @@ window.GEMZ_READY.then(()=>{
   }
   function setSection(next,filter='all'){
     section=next;
+    if(window.__gfSetSection)window.__gfSetSection(next);
     document.querySelectorAll('.collection-tab').forEach(tab=>{const active=tab.dataset.section===next;tab.classList.toggle('on',active);tab.setAttribute('aria-selected',String(active))});
     Object.entries(categoryGroups).forEach(([key,node])=>node.hidden=key!==next);
     grid.hidden=false;
@@ -132,5 +265,145 @@ window.GEMZ_READY.then(()=>{
   boot('collection');
   onPageRefresh(refreshCollection);
 });
+</script>
+
+<script>
+/* Gemstones film hero engine (same proven approach as the approved sample):
+   whole film blob-downloaded first with Loading %, decoder primed, one seek
+   at a time — scroll-seeking a partly downloaded video freezes on phones. */
+(function(){
+  var FILM='assets/gemstones-hero.mp4?v=film-1';
+  var track=document.getElementById('gfTrack'),stage=document.getElementById('gfStage'),
+      video=document.getElementById('gfVideo'),shadow=document.getElementById('gfShadow'),
+      smoke=document.getElementById('gfSmoke'),shine=document.getElementById('gfShine'),
+      loading=document.getElementById('gfLoading'),
+      chapters=Array.prototype.slice.call(document.querySelectorAll('.gf-chapter'));
+  var duration=27,target=0,shown=0,progress=0;
+  var ready=false,primed=false,seeking=false,seekStarted=0,playing=false;
+  var active=document.documentElement.classList.contains('gf-gem');
+  var started=false,looping=false;
+  function clamp(v){return Math.max(0,Math.min(1,v))}
+  function smooth(a,b,x){var t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
+  function setSource(url){video.src=url;video.load();prime()}
+  function downloadFilm(){
+    if(started)return;started=true;
+    if(!window.fetch){setSource(FILM);return}
+    fetch(FILM).then(function(res){
+      if(!res.ok)throw new Error('http '+res.status);
+      var total=parseInt(res.headers.get('Content-Length')||'0',10);
+      if(!res.body||!res.body.getReader||!total){if(loading)loading.textContent='Loading film…';return res.blob()}
+      var reader=res.body.getReader(),chunks=[],got=0;
+      function pump(){return reader.read().then(function(r){
+        if(r.done)return new Blob(chunks,{type:'video/mp4'});
+        chunks.push(r.value);got+=r.value.length;
+        if(loading)loading.textContent='Loading film… '+Math.min(100,Math.round(got/total*100))+'%';
+        return pump();
+      })}
+      return pump();
+    }).then(function(blob){setSource(URL.createObjectURL(blob))})
+      .catch(function(){setSource(FILM)}); /* plain streaming fallback */
+  }
+  function prime(){
+    if(primed||playing||!video.src||!active)return;
+    primed=true;var p;
+    try{p=video.play()}catch(e){primed=false;return}
+    if(p&&p.then){p.then(function(){
+      if(playing)return;video.pause();seeking=false;
+      try{video.currentTime=shown}catch(e){}
+    }).catch(function(){primed=false})}
+    else if(!playing)video.pause();
+  }
+  video.addEventListener('loadedmetadata',function(){
+    if(isFinite(video.duration)&&video.duration>0)duration=video.duration;
+  });
+  function markReady(){ready=true;if(loading)loading.hidden=true}
+  video.addEventListener('loadeddata',markReady);
+  video.addEventListener('canplay',markReady);
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(ev){
+    window.addEventListener(ev,prime,{passive:true});
+  });
+  video.addEventListener('seeked',function(){seeking=false});
+  function seekTo(t){
+    if(!ready||seeking||playing||!active)return;
+    if(Math.abs(video.currentTime-t)<0.04)return;
+    seeking=true;seekStarted=performance.now();
+    try{video.currentTime=t}catch(e){seeking=false}
+  }
+  function trackTop(){return track.getBoundingClientRect().top+window.scrollY}
+  function trackTotal(){return Math.max(0,track.offsetHeight-window.innerHeight)}
+  function readScroll(){
+    var total=trackTotal();
+    progress=total>0?clamp(-track.getBoundingClientRect().top/total):0;
+    target=progress*Math.max(0,duration-0.06);
+  }
+  function chapterOpacity(p,start,end){
+    var fade=0.045;
+    var inO=start<=0?1:smooth(start,start+fade,p);
+    var outO=end>=1?1:1-smooth(end-fade,end,p);
+    return Math.min(inO,outO);
+  }
+  function stopPlay(){
+    if(!playing)return;playing=false;video.pause();
+    document.documentElement.style.scrollBehavior='';
+    readScroll();shown=target;
+  }
+  function startPlay(){
+    if(!video.src||!active)return;
+    primed=true;readScroll();
+    document.documentElement.style.scrollBehavior='auto';
+    var startAt=progress>0.97?0:progress*Math.max(0,duration-0.06);
+    if(startAt===0)window.scrollTo(0,trackTop());
+    try{video.currentTime=startAt}catch(e){}
+    shown=startAt;playing=true;
+    var p=video.play();if(p&&p.catch)p.catch(function(){stopPlay()});
+  }
+  stage.addEventListener('click',function(){if(playing)stopPlay();else startPlay()});
+  video.addEventListener('ended',function(){
+    playing=false;document.documentElement.style.scrollBehavior='';
+    window.scrollTo(0,trackTop()+trackTotal());
+    readScroll();shown=target;
+  });
+  ['wheel','touchmove'].forEach(function(ev){
+    window.addEventListener(ev,function(){if(playing)stopPlay()},{passive:true});
+  });
+  function paint(now){
+    if(!active){looping=false;return}
+    var p;
+    if(playing){
+      p=duration>0?clamp(video.currentTime/duration):0;
+      shown=video.currentTime;
+      window.scrollTo(0,trackTop()+p*trackTotal());
+      progress=p;
+    }else{
+      readScroll();
+      shown+=(target-shown)*0.2;
+      if(Math.abs(target-shown)<0.01)shown=target;
+      if(seeking&&now-seekStarted>700)seeking=false;
+      seekTo(shown);p=progress;
+    }
+    var stoneAmt=smooth(0.25,0.34,p);
+    smoke.style.opacity=stoneAmt.toFixed(3);
+    shine.style.opacity=stoneAmt.toFixed(3);
+    video.style.filter='saturate('+(1+stoneAmt*0.10).toFixed(3)+') contrast('+(1+stoneAmt*0.05).toFixed(3)+') brightness('+(1+stoneAmt*0.03).toFixed(3)+')';
+    shadow.style.opacity=(smooth(0.88,1,p)*0.88).toFixed(3);
+    var portrait=window.matchMedia('(max-width:720px) and (orientation:portrait)').matches;
+    video.style.transform=(portrait?'translateY(-50%) ':'')+'scale('+(1+smooth(0.80,1,p)*0.055).toFixed(4)+')';
+    chapters.forEach(function(el){
+      var o=chapterOpacity(p,parseFloat(el.dataset.start),parseFloat(el.dataset.end));
+      el.style.opacity=o.toFixed(3);
+      el.style.transform='translateY('+((1-o)*26).toFixed(1)+'px)';
+    });
+    requestAnimationFrame(paint);
+  }
+  function startLoop(){if(!looping){looping=true;requestAnimationFrame(paint)}}
+  /* Called by the collection tab switcher: film only on Gemstones. */
+  window.__gfSetSection=function(next){
+    active=next==='gem';
+    document.documentElement.classList.toggle('gf-gem',active);
+    if(active){downloadFilm();prime();startLoop()}
+    else{stopPlay();video.pause()}
+  };
+  if(active){downloadFilm();startLoop()}
+})();
 </script>
 </body></html>
